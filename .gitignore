@@ -1,0 +1,20 @@
+# Secrets: never upload the real settings file
+.env
+!.env.example
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Uploaded photos (user data)
+backend/media/
+
+# JavaScript
+node_modules/
+frontend/dist/
+
+# Editors and system files
+.DS_Store
+Thumbs.db
+*.log

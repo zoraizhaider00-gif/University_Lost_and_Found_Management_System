@@ -1,0 +1,343 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 1010" width="1680" height="1010" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+  <marker id="crow" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" orient="auto"><path d="M0,7 L14,1 M0,7 L14,7 M0,7 L14,13" stroke="#475569" stroke-width="1.6" fill="none"/></marker>
+  <marker id="bar" viewBox="0 0 14 14" refX="14" refY="7" markerWidth="14" markerHeight="14" orient="auto"><path d="M6,1 V13 M10,1 V13" stroke="#475569" stroke-width="1.6"/></marker>
+  <marker id="one" viewBox="0 0 14 14" refX="0" refY="7" markerWidth="14" markerHeight="14" orient="auto"><path d="M5,1 V13 M9,1 V13" stroke="#475569" stroke-width="1.6"/></marker>
+</defs>
+<style>
+  .bg{fill:#f8fafc}.box{fill:#fff;stroke:#cbd5e1;stroke-width:1.2}.head{fill:#1e3a8a}.zebra{fill:#f1f5f9}
+  .tname{fill:#fff;font-size:15px;font-weight:700}.key{fill:#b45309;font-size:10px;font-weight:700}
+  .pk{fill:#0f172a;font-size:12.5px;font-weight:700}.fk{fill:#1d4ed8;font-size:12.5px;font-weight:600}
+  .col{fill:#0f172a;font-size:12.5px}.type{fill:#64748b;font-size:11px}
+  .edge{fill:none;stroke:#475569;stroke-width:1.5}.rule{fill:#9a3412;font-size:10.5px;font-weight:700}
+  .title{fill:#0f172a;font-size:20px;font-weight:700}.note{fill:#334155;font-size:12.5px}
+</style>
+<rect width="1680" height="1010" class="bg"/>
+<path d="M660,86.5 L520,86.5 L520,107.5 L360,107.5" class="edge" marker-start="url(#one)" marker-end="url(#crow)"/><text x="430" y="101.5" class="rule">CASCADE</text>
+<path d="M980,86.5 L1130,86.5 L1130,107.5 L1280,107.5" class="edge" stroke-dasharray="6 4" marker-start="url(#one)" marker-end="url(#crow)"/><text x="1150" y="101.5" class="rule">SET NULL</text>
+<path d="M660,338.5 L420,338.5 L420,537.5 L440,537.5" class="edge" marker-start="url(#one)" marker-end="url(#crow)"/><text x="440" y="332.5" class="rule">PROTECT</text>
+<path d="M820,349 L820,430 L845,430 L845,558.5 L880,558.5" class="edge" marker-start="url(#one)" marker-end="url(#crow)"/><text x="826" y="424" class="rule">PROTECT</text>
+<path d="M950,349 L950,445 L1240,445 L1240,663.5 L1200,663.5" class="edge" stroke-dasharray="6 4" marker-start="url(#one)" marker-end="url(#crow)"/><text x="1100" y="439" class="rule">SET NULL</text>
+<path d="M980,317.5 L1625,317.5 L1625,579.5 L1600,579.5" class="edge" marker-start="url(#one)" marker-end="url(#crow)"/><text x="1480" y="311.5" class="rule">PROTECT</text>
+<path d="M980,338.5 L1640,338.5 L1640,600.5 L1600,600.5" class="edge" stroke-dasharray="6 4" marker-start="url(#one)" marker-end="url(#crow)"/><text x="1480" y="332.5" class="rule">SET NULL</text>
+<path d="M360,516.5 L395,516.5 L395,600.5 L440,600.5" class="edge" marker-start="url(#one)" marker-end="url(#crow)"/><text x="366" y="510.5" class="rule">PROTECT</text>
+<path d="M360,676.5 L405,676.5 L405,621.5 L440,621.5" class="edge" marker-start="url(#one)" marker-end="url(#crow)"/><text x="366" y="670.5" class="rule">PROTECT</text>
+<path d="M600,758 L600,800" class="edge" marker-start="url(#one)" marker-end="url(#crow)"/><text x="608" y="788" class="rule">CASCADE</text>
+<path d="M760,516.5 L820,516.5 L820,537.5 L880,537.5" class="edge" marker-start="url(#one)" marker-end="url(#crow)"/><text x="766" y="510.5" class="rule">PROTECT</text>
+<path d="M1200,516.5 L1222,516.5 L1222,537.5 L1280,537.5" class="edge" marker-start="url(#one)" marker-end="url(#bar)"/><text x="1206" y="510.5" class="rule">PROTECT</text>
+<path d="M700,758 L700,775 L1260,775 L1260,558.5 L1280,558.5" class="edge" marker-start="url(#one)" marker-end="url(#bar)"/><text x="1100" y="769" class="rule">PROTECT</text>
+<path d="M600,470 L600,191.5 L360,191.5" class="edge" stroke-dasharray="6 4" marker-start="url(#one)" marker-end="url(#crow)"/><text x="470" y="185.5" class="rule">SET NULL</text>
+<path d="M1040,470 L1040,405 L380,405 L380,212.5 L360,212.5" class="edge" stroke-dasharray="6 4" marker-start="url(#one)" marker-end="url(#crow)"/><text x="900" y="399" class="rule">SET NULL</text>
+<g class="table"><rect x="40" y="40" width="320" height="267" rx="8" class="box"/>
+<path d="M40,76 V48 a8,8 0 0 1 8,-8 H352 a8,8 0 0 1 8,8 V76 Z" class="head"/>
+<text x="54" y="64" class="tname">notifications</text>
+<text x="52" y="91" class="key">PK</text>
+<text x="98" y="91" class="pk">id</text>
+<text x="348" y="91" class="type" text-anchor="end">BIGINT</text>
+<rect x="41" y="97" width="318" height="21" class="zebra"/>
+<text x="52" y="112" class="key">FK</text>
+<text x="98" y="112" class="fk">user_id</text>
+<text x="348" y="112" class="type" text-anchor="end">BIGINT</text>
+<text x="52" y="133" class="key"></text>
+<text x="98" y="133" class="col">notification_type</text>
+<text x="348" y="133" class="type" text-anchor="end">VARCHAR(20)</text>
+<rect x="41" y="139" width="318" height="21" class="zebra"/>
+<text x="52" y="154" class="key"></text>
+<text x="98" y="154" class="col">title</text>
+<text x="348" y="154" class="type" text-anchor="end">VARCHAR(200)</text>
+<text x="52" y="175" class="key"></text>
+<text x="98" y="175" class="col">message</text>
+<text x="348" y="175" class="type" text-anchor="end">TEXT</text>
+<rect x="41" y="181" width="318" height="21" class="zebra"/>
+<text x="52" y="196" class="key">FK</text>
+<text x="98" y="196" class="fk">item_id</text>
+<text x="348" y="196" class="type" text-anchor="end">BIGINT NULL</text>
+<text x="52" y="217" class="key">FK</text>
+<text x="98" y="217" class="fk">claim_id</text>
+<text x="348" y="217" class="type" text-anchor="end">BIGINT NULL</text>
+<rect x="41" y="223" width="318" height="21" class="zebra"/>
+<text x="52" y="238" class="key"></text>
+<text x="98" y="238" class="col">is_read</text>
+<text x="348" y="238" class="type" text-anchor="end">BOOLEAN</text>
+<text x="52" y="259" class="key"></text>
+<text x="98" y="259" class="col">read_at</text>
+<text x="348" y="259" class="type" text-anchor="end">DATETIME NULL</text>
+<rect x="41" y="265" width="318" height="21" class="zebra"/>
+<text x="52" y="280" class="key"></text>
+<text x="98" y="280" class="col">email_sent</text>
+<text x="348" y="280" class="type" text-anchor="end">BOOLEAN</text>
+<text x="52" y="301" class="key"></text>
+<text x="98" y="301" class="col">created_at</text>
+<text x="348" y="301" class="type" text-anchor="end">DATETIME</text>
+</g>
+<g class="table"><rect x="660" y="40" width="320" height="309" rx="8" class="box"/>
+<path d="M660,76 V48 a8,8 0 0 1 8,-8 H972 a8,8 0 0 1 8,8 V76 Z" class="head"/>
+<text x="674" y="64" class="tname">users</text>
+<text x="672" y="91" class="key">PK</text>
+<text x="718" y="91" class="pk">id</text>
+<text x="968" y="91" class="type" text-anchor="end">BIGINT</text>
+<rect x="661" y="97" width="318" height="21" class="zebra"/>
+<text x="672" y="112" class="key">UQ</text>
+<text x="718" y="112" class="col">email</text>
+<text x="968" y="112" class="type" text-anchor="end">VARCHAR(254)</text>
+<text x="672" y="133" class="key"></text>
+<text x="718" y="133" class="col">password</text>
+<text x="968" y="133" class="type" text-anchor="end">VARCHAR(128) hash</text>
+<rect x="661" y="139" width="318" height="21" class="zebra"/>
+<text x="672" y="154" class="key"></text>
+<text x="718" y="154" class="col">full_name</text>
+<text x="968" y="154" class="type" text-anchor="end">VARCHAR(150)</text>
+<text x="672" y="175" class="key">UQ</text>
+<text x="718" y="175" class="col">student_id</text>
+<text x="968" y="175" class="type" text-anchor="end">VARCHAR(30) NULL</text>
+<rect x="661" y="181" width="318" height="21" class="zebra"/>
+<text x="672" y="196" class="key"></text>
+<text x="718" y="196" class="col">phone_number</text>
+<text x="968" y="196" class="type" text-anchor="end">VARCHAR(20)</text>
+<text x="672" y="217" class="key"></text>
+<text x="718" y="217" class="col">role</text>
+<text x="968" y="217" class="type" text-anchor="end">user | admin</text>
+<rect x="661" y="223" width="318" height="21" class="zebra"/>
+<text x="672" y="238" class="key"></text>
+<text x="718" y="238" class="col">is_staff</text>
+<text x="968" y="238" class="type" text-anchor="end">BOOLEAN</text>
+<text x="672" y="259" class="key"></text>
+<text x="718" y="259" class="col">is_active</text>
+<text x="968" y="259" class="type" text-anchor="end">BOOLEAN (account status)</text>
+<rect x="661" y="265" width="318" height="21" class="zebra"/>
+<text x="672" y="280" class="key"></text>
+<text x="718" y="280" class="col">is_superuser</text>
+<text x="968" y="280" class="type" text-anchor="end">BOOLEAN</text>
+<rect x="661" y="307" width="318" height="21" class="zebra"/>
+<text x="672" y="301" class="key"></text>
+<text x="718" y="301" class="col">last_login</text>
+<text x="968" y="301" class="type" text-anchor="end">DATETIME NULL</text>
+<text x="672" y="322" class="key"></text>
+<text x="718" y="322" class="col">date_joined</text>
+<text x="968" y="322" class="type" text-anchor="end">DATETIME (created)</text>
+<text x="672" y="343" class="key"></text>
+<text x="718" y="343" class="col">updated_at</text>
+<text x="968" y="343" class="type" text-anchor="end">DATETIME</text>
+</g>
+<g class="table"><rect x="1280" y="40" width="320" height="204" rx="8" class="box"/>
+<path d="M1280,76 V48 a8,8 0 0 1 8,-8 H1592 a8,8 0 0 1 8,8 V76 Z" class="head"/>
+<text x="1294" y="64" class="tname">admin_activity_logs</text>
+<text x="1292" y="91" class="key">PK</text>
+<text x="1338" y="91" class="pk">id</text>
+<text x="1588" y="91" class="type" text-anchor="end">BIGINT</text>
+<rect x="1281" y="97" width="318" height="21" class="zebra"/>
+<text x="1292" y="112" class="key">FK</text>
+<text x="1338" y="112" class="fk">admin_id</text>
+<text x="1588" y="112" class="type" text-anchor="end">BIGINT NULL</text>
+<text x="1292" y="133" class="key"></text>
+<text x="1338" y="133" class="col">admin_email</text>
+<text x="1588" y="133" class="type" text-anchor="end">VARCHAR(254)</text>
+<rect x="1281" y="139" width="318" height="21" class="zebra"/>
+<text x="1292" y="154" class="key"></text>
+<text x="1338" y="154" class="col">action</text>
+<text x="1588" y="154" class="type" text-anchor="end">VARCHAR(30)</text>
+<text x="1292" y="175" class="key"></text>
+<text x="1338" y="175" class="col">description</text>
+<text x="1588" y="175" class="type" text-anchor="end">TEXT</text>
+<rect x="1281" y="181" width="318" height="21" class="zebra"/>
+<text x="1292" y="196" class="key"></text>
+<text x="1338" y="196" class="col">target_type</text>
+<text x="1588" y="196" class="type" text-anchor="end">VARCHAR(30)</text>
+<text x="1292" y="217" class="key"></text>
+<text x="1338" y="217" class="col">target_id</text>
+<text x="1588" y="217" class="type" text-anchor="end">BIGINT NULL</text>
+<rect x="1281" y="223" width="318" height="21" class="zebra"/>
+<text x="1292" y="238" class="key"></text>
+<text x="1338" y="238" class="col">created_at</text>
+<text x="1588" y="238" class="type" text-anchor="end">DATETIME</text>
+</g>
+<g class="table"><rect x="40" y="470" width="320" height="120" rx="8" class="box"/>
+<path d="M40,506 V478 a8,8 0 0 1 8,-8 H352 a8,8 0 0 1 8,8 V506 Z" class="head"/>
+<text x="54" y="494" class="tname">categories</text>
+<text x="52" y="521" class="key">PK</text>
+<text x="98" y="521" class="pk">id</text>
+<text x="348" y="521" class="type" text-anchor="end">BIGINT</text>
+<rect x="41" y="527" width="318" height="21" class="zebra"/>
+<text x="52" y="542" class="key">UQ</text>
+<text x="98" y="542" class="col">name</text>
+<text x="348" y="542" class="type" text-anchor="end">VARCHAR(100)</text>
+<text x="52" y="563" class="key"></text>
+<text x="98" y="563" class="col">created_at</text>
+<text x="348" y="563" class="type" text-anchor="end">DATETIME</text>
+<rect x="41" y="569" width="318" height="21" class="zebra"/>
+<text x="52" y="584" class="key"></text>
+<text x="98" y="584" class="col">updated_at</text>
+<text x="348" y="584" class="type" text-anchor="end">DATETIME</text>
+</g>
+<g class="table"><rect x="40" y="630" width="320" height="120" rx="8" class="box"/>
+<path d="M40,666 V638 a8,8 0 0 1 8,-8 H352 a8,8 0 0 1 8,8 V666 Z" class="head"/>
+<text x="54" y="654" class="tname">locations</text>
+<text x="52" y="681" class="key">PK</text>
+<text x="98" y="681" class="pk">id</text>
+<text x="348" y="681" class="type" text-anchor="end">BIGINT</text>
+<rect x="41" y="687" width="318" height="21" class="zebra"/>
+<text x="52" y="702" class="key">UQ</text>
+<text x="98" y="702" class="col">name</text>
+<text x="348" y="702" class="type" text-anchor="end">VARCHAR(150)</text>
+<text x="52" y="723" class="key"></text>
+<text x="98" y="723" class="col">created_at</text>
+<text x="348" y="723" class="type" text-anchor="end">DATETIME</text>
+<rect x="41" y="729" width="318" height="21" class="zebra"/>
+<text x="52" y="744" class="key"></text>
+<text x="98" y="744" class="col">updated_at</text>
+<text x="348" y="744" class="type" text-anchor="end">DATETIME</text>
+</g>
+<g class="table"><rect x="440" y="470" width="320" height="288" rx="8" class="box"/>
+<path d="M440,506 V478 a8,8 0 0 1 8,-8 H752 a8,8 0 0 1 8,8 V506 Z" class="head"/>
+<text x="454" y="494" class="tname">items</text>
+<text x="452" y="521" class="key">PK</text>
+<text x="498" y="521" class="pk">id</text>
+<text x="748" y="521" class="type" text-anchor="end">BIGINT</text>
+<rect x="441" y="527" width="318" height="21" class="zebra"/>
+<text x="452" y="542" class="key">FK</text>
+<text x="498" y="542" class="fk">reporter_id</text>
+<text x="748" y="542" class="type" text-anchor="end">BIGINT</text>
+<text x="452" y="563" class="key"></text>
+<text x="498" y="563" class="col">item_type</text>
+<text x="748" y="563" class="type" text-anchor="end">lost | found</text>
+<rect x="441" y="569" width="318" height="21" class="zebra"/>
+<text x="452" y="584" class="key"></text>
+<text x="498" y="584" class="col">title</text>
+<text x="748" y="584" class="type" text-anchor="end">VARCHAR(120) item name</text>
+<text x="452" y="605" class="key">FK</text>
+<text x="498" y="605" class="fk">category_id</text>
+<text x="748" y="605" class="type" text-anchor="end">BIGINT</text>
+<rect x="441" y="611" width="318" height="21" class="zebra"/>
+<text x="452" y="626" class="key">FK</text>
+<text x="498" y="626" class="fk">location_id</text>
+<text x="748" y="626" class="type" text-anchor="end">BIGINT</text>
+<text x="452" y="647" class="key"></text>
+<text x="498" y="647" class="col">date</text>
+<text x="748" y="647" class="type" text-anchor="end">DATE lost/found</text>
+<rect x="441" y="653" width="318" height="21" class="zebra"/>
+<text x="452" y="668" class="key"></text>
+<text x="498" y="668" class="col">description</text>
+<text x="748" y="668" class="type" text-anchor="end">TEXT</text>
+<text x="452" y="689" class="key"></text>
+<text x="498" y="689" class="col">identifying_features</text>
+<text x="748" y="689" class="type" text-anchor="end">TEXT (private)</text>
+<rect x="441" y="695" width="318" height="21" class="zebra"/>
+<text x="452" y="710" class="key"></text>
+<text x="498" y="710" class="col">status</text>
+<text x="748" y="710" class="type" text-anchor="end">pending | listed | closed</text>
+<text x="452" y="731" class="key"></text>
+<text x="498" y="731" class="col">created_at</text>
+<text x="748" y="731" class="type" text-anchor="end">DATETIME</text>
+<rect x="441" y="737" width="318" height="21" class="zebra"/>
+<text x="452" y="752" class="key"></text>
+<text x="498" y="752" class="col">updated_at</text>
+<text x="748" y="752" class="type" text-anchor="end">DATETIME</text>
+</g>
+<g class="table"><rect x="880" y="470" width="320" height="267" rx="8" class="box"/>
+<path d="M880,506 V478 a8,8 0 0 1 8,-8 H1192 a8,8 0 0 1 8,8 V506 Z" class="head"/>
+<text x="894" y="494" class="tname">claims</text>
+<text x="892" y="521" class="key">PK</text>
+<text x="938" y="521" class="pk">id</text>
+<text x="1188" y="521" class="type" text-anchor="end">BIGINT</text>
+<rect x="881" y="527" width="318" height="21" class="zebra"/>
+<text x="892" y="542" class="key">FK</text>
+<text x="938" y="542" class="fk">item_id</text>
+<text x="1188" y="542" class="type" text-anchor="end">BIGINT</text>
+<text x="892" y="563" class="key">FK</text>
+<text x="938" y="563" class="fk">claimant_id</text>
+<text x="1188" y="563" class="type" text-anchor="end">BIGINT</text>
+<rect x="881" y="569" width="318" height="21" class="zebra"/>
+<text x="892" y="584" class="key"></text>
+<text x="938" y="584" class="col">proof</text>
+<text x="1188" y="584" class="type" text-anchor="end">TEXT</text>
+<text x="892" y="605" class="key"></text>
+<text x="938" y="605" class="col">proof_photo</text>
+<text x="1188" y="605" class="type" text-anchor="end">VARCHAR(255) file</text>
+<rect x="881" y="611" width="318" height="21" class="zebra"/>
+<text x="892" y="626" class="key"></text>
+<text x="938" y="626" class="col">status</text>
+<text x="1188" y="626" class="type" text-anchor="end">5 statuses *</text>
+<text x="892" y="647" class="key"></text>
+<text x="938" y="647" class="col">admin_remarks</text>
+<text x="1188" y="647" class="type" text-anchor="end">TEXT</text>
+<rect x="881" y="653" width="318" height="21" class="zebra"/>
+<text x="892" y="668" class="key">FK</text>
+<text x="938" y="668" class="fk">reviewed_by_id</text>
+<text x="1188" y="668" class="type" text-anchor="end">BIGINT NULL</text>
+<text x="892" y="689" class="key"></text>
+<text x="938" y="689" class="col">reviewed_at</text>
+<text x="1188" y="689" class="type" text-anchor="end">DATETIME NULL</text>
+<rect x="881" y="695" width="318" height="21" class="zebra"/>
+<text x="892" y="710" class="key"></text>
+<text x="938" y="710" class="col">created_at</text>
+<text x="1188" y="710" class="type" text-anchor="end">DATETIME (submitted)</text>
+<text x="892" y="731" class="key"></text>
+<text x="938" y="731" class="col">updated_at</text>
+<text x="1188" y="731" class="type" text-anchor="end">DATETIME</text>
+</g>
+<g class="table"><rect x="1280" y="470" width="320" height="246" rx="8" class="box"/>
+<path d="M1280,506 V478 a8,8 0 0 1 8,-8 H1592 a8,8 0 0 1 8,8 V506 Z" class="head"/>
+<text x="1294" y="494" class="tname">item_returns</text>
+<text x="1292" y="521" class="key">PK</text>
+<text x="1338" y="521" class="pk">id</text>
+<text x="1588" y="521" class="type" text-anchor="end">BIGINT</text>
+<rect x="1281" y="527" width="318" height="21" class="zebra"/>
+<text x="1292" y="542" class="key">FK UQ</text>
+<text x="1338" y="542" class="fk">claim_id</text>
+<text x="1588" y="542" class="type" text-anchor="end">BIGINT</text>
+<text x="1292" y="563" class="key">FK UQ</text>
+<text x="1338" y="563" class="fk">item_id</text>
+<text x="1588" y="563" class="type" text-anchor="end">BIGINT</text>
+<rect x="1281" y="569" width="318" height="21" class="zebra"/>
+<text x="1292" y="584" class="key">FK</text>
+<text x="1338" y="584" class="fk">claimant_id</text>
+<text x="1588" y="584" class="type" text-anchor="end">BIGINT</text>
+<text x="1292" y="605" class="key">FK</text>
+<text x="1338" y="605" class="fk">verified_by_id</text>
+<text x="1588" y="605" class="type" text-anchor="end">BIGINT NULL</text>
+<rect x="1281" y="611" width="318" height="21" class="zebra"/>
+<text x="1292" y="626" class="key"></text>
+<text x="1338" y="626" class="col">status</text>
+<text x="1588" y="626" class="type" text-anchor="end">pending | completed</text>
+<text x="1292" y="647" class="key"></text>
+<text x="1338" y="647" class="col">return_date</text>
+<text x="1588" y="647" class="type" text-anchor="end">DATETIME NULL</text>
+<rect x="1281" y="653" width="318" height="21" class="zebra"/>
+<text x="1292" y="668" class="key"></text>
+<text x="1338" y="668" class="col">remarks</text>
+<text x="1588" y="668" class="type" text-anchor="end">TEXT</text>
+<text x="1292" y="689" class="key"></text>
+<text x="1338" y="689" class="col">created_at</text>
+<text x="1588" y="689" class="type" text-anchor="end">DATETIME</text>
+<rect x="1281" y="695" width="318" height="21" class="zebra"/>
+<text x="1292" y="710" class="key"></text>
+<text x="1338" y="710" class="col">updated_at</text>
+<text x="1588" y="710" class="type" text-anchor="end">DATETIME</text>
+</g>
+<g class="table"><rect x="440" y="800" width="320" height="120" rx="8" class="box"/>
+<path d="M440,836 V808 a8,8 0 0 1 8,-8 H752 a8,8 0 0 1 8,8 V836 Z" class="head"/>
+<text x="454" y="824" class="tname">item_photos</text>
+<text x="452" y="851" class="key">PK</text>
+<text x="498" y="851" class="pk">id</text>
+<text x="748" y="851" class="type" text-anchor="end">BIGINT</text>
+<rect x="441" y="857" width="318" height="21" class="zebra"/>
+<text x="452" y="872" class="key">FK</text>
+<text x="498" y="872" class="fk">item_id</text>
+<text x="748" y="872" class="type" text-anchor="end">BIGINT</text>
+<text x="452" y="893" class="key"></text>
+<text x="498" y="893" class="col">image</text>
+<text x="748" y="893" class="type" text-anchor="end">VARCHAR(255) file</text>
+<rect x="441" y="899" width="318" height="21" class="zebra"/>
+<text x="452" y="914" class="key"></text>
+<text x="498" y="914" class="col">uploaded_at</text>
+<text x="748" y="914" class="type" text-anchor="end">DATETIME</text>
+</g>
+<rect x="880" y="808" width="760" height="190" rx="8" class="box"/>
+<text x="898" y="836" class="title">university_lost_and_found  -  Entity Relationship Diagram</text>
+<text x="898" y="864" class="note">Line ends:  || = exactly one     crow&#x27;s foot = many     || at both ends = one-to-one</text>
+<text x="898" y="888" class="note">Solid line = required link.   Dashed line = optional link (column may be NULL).</text>
+<text x="898" y="912" class="note">Red word = what happens to this row when the row it points to is deleted (Django on_delete).</text>
+<text x="898" y="936" class="note">PK = primary key   FK = foreign key   UQ = unique.   * claim status: pending, under_review,</text>
+<text x="898" y="960" class="note">approved, rejected, completed.   Views lost_items and found_items read from items (+ names).</text>
+<text x="898" y="984" class="note">All tables: InnoDB, utf8mb4_unicode_ci.  Django&#x27;s own tables (sessions, tokens...) not shown.</text>
+</svg>

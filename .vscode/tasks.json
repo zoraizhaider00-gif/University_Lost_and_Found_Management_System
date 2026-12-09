@@ -1,0 +1,59 @@
+{
+    // Run these from VS Code: Terminal -> Run Task... (or Ctrl+Shift+P -> "Tasks: Run Task").
+    // "Start website (backend + frontend)" starts both servers, each in its own terminal.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start website (backend + frontend)",
+            "dependsOn": ["Backend: Django server", "Frontend: React (Vite)"],
+            "dependsOrder": "parallel",
+            "problemMatcher": []
+        },
+        {
+            "label": "Backend: Django server",
+            "type": "shell",
+            "command": "venv\\Scripts\\python.exe manage.py runserver",
+            "options": { "cwd": "${workspaceFolder}/backend" },
+            "isBackground": true,
+            "presentation": { "panel": "dedicated", "group": "servers" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Frontend: React (Vite)",
+            "type": "shell",
+            "command": "npm run dev",
+            "options": { "cwd": "${workspaceFolder}/frontend" },
+            "isBackground": true,
+            "presentation": { "panel": "dedicated", "group": "servers" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Backend: apply database migrations",
+            "type": "shell",
+            "command": "venv\\Scripts\\python.exe manage.py migrate",
+            "options": { "cwd": "${workspaceFolder}/backend" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Backend: create admin account",
+            "type": "shell",
+            "command": "venv\\Scripts\\python.exe manage.py createsuperuser",
+            "options": { "cwd": "${workspaceFolder}/backend" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Backend: run automated tests",
+            "type": "shell",
+            "command": "venv\\Scripts\\python.exe manage.py test",
+            "options": { "cwd": "${workspaceFolder}/backend" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Database: set up MySQL database and .env",
+            "type": "shell",
+            "command": "powershell -ExecutionPolicy Bypass -File database\\setup_database.ps1",
+            "options": { "cwd": "${workspaceFolder}" },
+            "problemMatcher": []
+        }
+    ]
+}
