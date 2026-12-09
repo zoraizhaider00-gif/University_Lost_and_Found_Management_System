@@ -137,6 +137,7 @@ export function Field({ label, name, as: Control = "input", hint, error, icon, c
     <Control
       id={id}
       name={name}
+      type={Control === "input" ? "text" : undefined}
       aria-invalid={error ? "true" : undefined}
       aria-describedby={describedBy(id, hint, error)}
       {...props}

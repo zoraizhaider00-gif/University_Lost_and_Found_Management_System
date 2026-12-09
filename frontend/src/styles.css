@@ -304,7 +304,7 @@ main:focus { outline: none; box-shadow: none; }
 .field-error { display: flex; gap: 6px; color: var(--danger); font-size: 0.86rem; font-weight: 550; }
 
 input[type="text"], input[type="email"], input[type="password"], input[type="search"],
-input[type="date"], select, textarea {
+input[type="tel"], input[type="number"], input[type="url"], input[type="date"], select, textarea {
   width: 100%; min-height: 46px; padding: 11px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius);
   background: var(--input-bg); color: var(--text); font: inherit; font-size: 0.95rem; line-height: 1.4;
   transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
