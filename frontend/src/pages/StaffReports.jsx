@@ -23,7 +23,7 @@ const ACTIONS = {
     confirm: "Approve the report",
     text: (item) => (
       <p>
-        <strong>{itemName(item)}</strong> becomes visible on the {item.item_type === "lost" ? "Search Items" : "Found Items"} page
+        <strong>{itemName(item)}</strong> becomes visible on the Search Items page
         and {item.reporter_details.full_name} is notified.
       </p>
     ),

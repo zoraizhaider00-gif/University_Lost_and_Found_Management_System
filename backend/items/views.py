@@ -135,7 +135,8 @@ class ItemViewSet(
     Lost and found reports.
 
     list     GET    /api/items/        search approved (listed) LOST reports
-                    GET    /api/items/?item_type=found   approved FOUND reports (Found Items page)
+                    GET    /api/items/?item_type=found   approved FOUND reports
+                    GET    /api/items/?item_type=all     both (the website's Search Items page)
                     (filters: category, location, date, keyword; ?page=2)
     create   POST   /api/items/        report a lost or found item
     retrieve GET    /api/items/<id>/   one item
@@ -187,10 +188,12 @@ class ItemViewSet(
             items = items.filter(location_id=data["location"])
         if "date" in data:
             items = items.filter(date=data["date"])
-        # One kind of report at a time. Without item_type the list holds lost
-        # reports only (the Search Items page); found reports are listed only
-        # when asked for (the Found Items page, where owners claim them).
-        items = items.filter(item_type=data.get("item_type", Item.LOST))
+        # Without item_type the list holds lost reports only (kept for older
+        # clients). The website's Search Items page sends item_type=all, or
+        # "lost" / "found" when the user picks one type.
+        item_type = data.get("item_type", Item.LOST)
+        if item_type != ItemSearchSerializer.ALL:
+            items = items.filter(item_type=item_type)
         # Every word of the keyword must appear in the item name, the description,
         # the category name or the location name (capital letters do not matter).
         for word in data.get("keyword", "").split():

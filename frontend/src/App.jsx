@@ -37,8 +37,7 @@ export default function App() {
         {/* Only for logged-in users */}
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<Dashboard />} />
-          <Route path="items" element={<Search key="lost" kind="lost" />} />
-          <Route path="found" element={<Search key="found" kind="found" />} />
+          <Route path="items" element={<Search />} />
           <Route path="items/:id" element={<ItemDetail />} />
           <Route path="items/:id/edit" element={<ReportForm />} />
           <Route path="items/:id/claim" element={<ClaimForm />} />

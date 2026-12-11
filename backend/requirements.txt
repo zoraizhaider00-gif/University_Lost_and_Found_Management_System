@@ -4,3 +4,5 @@ mysqlclient==2.3.2
 Pillow==13.0.0
 django-cors-headers==4.9.0
 python-dotenv==1.2.4
+google-auth==2.63.5
+requests==2.34.2

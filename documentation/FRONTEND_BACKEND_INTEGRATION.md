@@ -231,7 +231,7 @@ const item = await api("/items/", { method: "POST", body: form });
 
 ## 8. Search, filter and pages
 
-`GET /api/items/` lists approved **lost** reports (the **Search Items** page, `src/pages/Search.jsx` with `kind="lost"`). Add `item_type: "found"` for approved **found** reports (the **Found Items** page at `/found`, the same component with `kind="found"`). The other filters are `category`, `location`, `date` and `keyword`. Empty values are skipped for you.
+`GET /api/items/` lists approved reports. `item_type` is `lost` (the default), `found` or `all`. The **Search Items** page (`src/pages/Search.jsx`, `/items`) sends `all` unless the user picks a type in its **Type** filter; `/items?item_type=found` opens it with found items only. (The separate Found Items page at `/found` was removed.) The other filters are `category`, `location`, `date` and `keyword`. Empty values are skipped for you.
 
 ```js
 const page = await api("/items/", {

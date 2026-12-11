@@ -1,33 +1,16 @@
-import Brand from "./Brand";
-import Icon from "./Icon";
+import logo from "../assets/uol-logo.png";
 
-// The two-column frame of the login, register and password pages:
-// a navy branding panel on the left and the form card on the right.
-// On phones the panel shrinks to a short banner above the form.
-export default function AuthLayout({
-  heading = "Welcome to University Lost & Found",
-  text = "Your university platform to report, search and recover lost belongings.",
-  center = false,
-  children,
-}) {
+// The frame of the login, registration, forgot password and reset password pages:
+// one simple centred card with the university logo on top.
+// center: for short message pages ("Check your e-mail", "Password changed").
+export default function AuthLayout({ center = false, children }) {
   return (
-    <div className="auth-split">
-      <aside className="auth-panel">
-        <div className="auth-panel-inner">
-          <Brand variant="plate" />
-          <div className="auth-panel-copy">
-            <h2>{heading}</h2>
-            <p>{text}</p>
-          </div>
-          <ul className="auth-points">
-            <li><span><Icon name="search" size={16} /></span> Search approved lost and found reports</li>
-            <li><span><Icon name="file-plus" size={16} /></span> Report an item in a few clicks</li>
-            <li><span><Icon name="shield" size={16} /></span> Claims are verified by university staff</li>
-          </ul>
+    <div className="auth-page">
+      <section className={`auth-box${center ? " center" : ""}`}>
+        <div className="auth-logo">
+          <img src={logo} alt="The University of Lahore" width="382" height="168" />
         </div>
-      </aside>
-      <section className={`auth-form${center ? " center" : ""}`}>
-        <div className="auth-form-inner">{children}</div>
+        {children}
       </section>
     </div>
   );

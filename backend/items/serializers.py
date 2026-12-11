@@ -181,13 +181,18 @@ class ItemSearchSerializer(serializers.Serializer):
     """
     Checks the search filters sent in the URL, for example
     ?category=1&location=2&date=2026-11-20&keyword=black wallet
-    item_type is "lost" when it is not sent (see ItemViewSet.list).
+    item_type is "lost" when it is not sent (see ItemViewSet.list);
+    "all" lists lost and found reports together (the website's Search Items page).
     """
+
+    ALL = "all"
 
     category = serializers.IntegerField(required=False, min_value=1)
     location = serializers.IntegerField(required=False, min_value=1)
     date = serializers.DateField(required=False)
-    item_type = serializers.ChoiceField(choices=Item.TYPE_CHOICES, required=False)
+    item_type = serializers.ChoiceField(
+        choices=list(Item.TYPE_CHOICES) + [(ALL, "Lost and found")], required=False
+    )
     keyword = serializers.CharField(required=False, allow_blank=True, max_length=100)
 
 

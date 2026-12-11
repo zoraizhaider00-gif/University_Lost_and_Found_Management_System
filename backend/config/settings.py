@@ -146,6 +146,16 @@ UNIVERSITY_EMAIL_DOMAIN = os.getenv("UNIVERSITY_EMAIL_DOMAIN", "student.uol.edu.
 FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:3000")
 FRONTEND_RESET_PASSWORD_PATH = "/reset-password"
 
+# How long a password reset link works, in seconds (default: 1 hour).
+# A link also stops working as soon as it has been used once: the token is
+# made from the current password hash, so changing the password invalidates it.
+PASSWORD_RESET_TIMEOUT = int(os.getenv("PASSWORD_RESET_TIMEOUT", "3600"))
+
+# "Continue with Google": the OAuth 2.0 Client ID (type "Web application") from
+# Google Cloud Console. Empty = Google sign-in is switched off. It is not a secret,
+# but it must be the same value as VITE_GOOGLE_CLIENT_ID in the frontend's .env.
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+
 # While running "manage.py test" use a fast password hasher, so the tests finish
 # sooner. It is never used when the server runs.
 if len(sys.argv) > 1 and sys.argv[1] == "test":

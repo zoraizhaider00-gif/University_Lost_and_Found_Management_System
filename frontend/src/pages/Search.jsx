@@ -7,40 +7,17 @@ import { Alert, EmptyState, ErrorAlert, Field, Pagination, Spinner } from "../co
 import { useAsync, useLookups, usePageTitle } from "../hooks";
 import { pluralize, todayISO } from "../utils";
 
-const FILTERS = ["keyword", "category", "location", "date"];
+const FILTERS = ["keyword", "item_type", "category", "location", "date"];
 
-// What each of the two lists shows. The backend decides which reports are sent:
-// GET /api/items/ gives approved lost reports, ?item_type=found approved found reports.
-const KINDS = {
-  lost: {
-    title: "Search Items",
-    pageTitle: "Search items",
-    subtitle: "Lost items reported by students and staff, approved by an administrator.",
-    dateLabel: "Date lost",
-    query: {},
-    empty: "No lost items match your search.",
-    tip: (
-      <>Found something that matches a report? <Link to="/report/found">Report it as found</Link>.</>
-    ),
-  },
-  found: {
-    title: "Found Items",
-    pageTitle: "Found items",
-    subtitle: "Items that were found on campus, approved by an administrator. Open yours and send a claim.",
-    dateLabel: "Date found",
-    query: { item_type: "found" },
-    empty: "No found items match your search.",
-    tip: (
-      <>Not here yet? <Link to="/report/lost">Report your lost item</Link> so people can look for it.</>
-    ),
-  },
-};
+// One list for every approved report. GET /api/items/?item_type=all gives lost and
+// found reports together; "lost" or "found" when the user picks one type.
+// Owners find found items here and open them to send a claim.
+const DATE_LABELS = { lost: "Date lost", found: "Date found", "": "Date lost or found" };
 
-// Search approved reports of one kind. The filters live in the address bar,
+// Search approved reports. The filters live in the address bar,
 // so a search can be shared and the browser's back button works.
-export default function Search({ kind = "lost" }) {
-  const text = KINDS[kind];
-  usePageTitle(text.pageTitle);
+export default function Search() {
+  usePageTitle("Search items");
   const [params, setParams] = useSearchParams();
   const lookups = useLookups();
 
@@ -55,8 +32,12 @@ export default function Search({ kind = "lost" }) {
   }, [paramText]);
 
   const results = useAsync(
-    (signal) => api("/items/", { query: { ...applied, ...text.query, page: page > 1 ? page : "" }, signal }),
-    [paramText, kind]
+    (signal) =>
+      api("/items/", {
+        query: { ...applied, item_type: applied.item_type || "all", page: page > 1 ? page : "" },
+        signal,
+      }),
+    [paramText]
   );
 
   const onChange = (event) => setForm({ ...form, [event.target.name]: event.target.value });
@@ -87,20 +68,26 @@ export default function Search({ kind = "lost" }) {
   const categories = lookups.data?.categories || [];
   const locations = lookups.data?.locations || [];
   const filtered = FILTERS.some((name) => applied[name]);
+  const kindWord = applied.item_type === "lost" ? "lost " : applied.item_type === "found" ? "found " : "";
 
   return (
     <>
       <section className="card search-panel">
         <div className="search-panel-head">
-          <span className="icon-tile"><Icon name={kind === "found" ? "shield" : "search"} size={22} /></span>
+          <span className="icon-tile"><Icon name="search" size={22} /></span>
           <div>
-            <h1>{text.title}</h1>
-            <p>{text.subtitle}</p>
+            <h1>Search Items</h1>
+            <p>Lost and found items reported on campus and approved by an administrator. Found your item? Open it and send a claim.</p>
           </div>
         </div>
-        <form className="filters" onSubmit={search} role="search" aria-label={text.title}>
+        <form className="filters" onSubmit={search} role="search" aria-label="Search items">
           <Field label="Keyword" name="keyword" type="search" placeholder="Search for item…"
             value={form.keyword} onChange={onChange} maxLength={100} />
+          <Field as="select" label="Type" name="item_type" value={form.item_type} onChange={onChange}>
+            <option value="">Lost and found</option>
+            <option value="lost">Lost items</option>
+            <option value="found">Found items</option>
+          </Field>
           <Field as="select" label="Category" name="category" value={form.category} onChange={onChange}>
             <option value="">All categories</option>
             {categories.map((category) => (
@@ -113,7 +100,7 @@ export default function Search({ kind = "lost" }) {
               <option key={location.id} value={location.id}>{location.name}</option>
             ))}
           </Field>
-          <Field label={text.dateLabel} name="date" type="date" max={todayISO()} value={form.date} onChange={onChange} />
+          <Field label={DATE_LABELS[form.item_type] || DATE_LABELS[""]} name="date" type="date" max={todayISO()} value={form.date} onChange={onChange} />
           <div className="filter-actions">
             <button type="submit" className="btn btn-primary">
               <Icon name="search" size={18} /> Search
@@ -142,8 +129,12 @@ export default function Search({ kind = "lost" }) {
           <>
             <p className="result-count">{pluralize(data.count, "item")} found</p>
             {data.results.length === 0 ? (
-              <EmptyState icon="search" title={filtered ? text.empty : `There are no ${kind} items yet`}>
-                <p>{filtered ? "Try other words, or clear some of the filters." : text.tip}</p>
+              <EmptyState icon="search" title={filtered ? `No ${kindWord}items match your search.` : "There are no items yet"}>
+                <p>
+                  {filtered ? "Try other words, or clear some of the filters." : (
+                    <>Lost or found something? <Link to="/report">Report it</Link> so others can find it.</>
+                  )}
+                </p>
               </EmptyState>
             ) : (
               <div className="grid">

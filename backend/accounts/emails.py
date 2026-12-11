@@ -14,12 +14,22 @@ def _link(path, user, token_generator):
     return f"{settings.FRONTEND_URL.rstrip('/')}{path}?uid={uid}&token={token}"
 
 
+def _duration(seconds):
+    """3600 -> "1 hour", 1800 -> "30 minutes", 172800 -> "2 days"."""
+    for size, name in ((86400, "day"), (3600, "hour"), (60, "minute")):
+        if seconds >= size and seconds % size == 0:
+            count = seconds // size
+            return f"{count} {name}{'' if count == 1 else 's'}"
+    return f"{seconds} seconds"
+
+
 def send_password_reset_email(user):
     link = _link(settings.FRONTEND_RESET_PASSWORD_PATH, user, default_token_generator)
     message = (
         f"Hello {user.full_name},\n\n"
         "We received a request to reset your password. Open this link to choose a new one:\n"
         f"{link}\n\n"
+        f"The link works for {_duration(settings.PASSWORD_RESET_TIMEOUT)} and can be used only once.\n"
         "If you did not ask for this, you can ignore this e-mail. Your password will not change.\n\n"
         "University Lost and Found"
     )

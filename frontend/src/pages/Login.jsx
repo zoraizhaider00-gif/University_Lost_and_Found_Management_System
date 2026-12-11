@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { parseErrors } from "../api";
 import { useAuth } from "../auth";
 import AuthLayout from "../components/AuthLayout";
-import Icon from "../components/Icon";
+import GoogleButton from "../components/GoogleButton";
 import { Alert, Field, PasswordField } from "../components/ui";
 import { EMAIL_DOMAIN } from "../config";
 import { useForm, useFormErrors, usePageTitle } from "../hooks";
@@ -20,7 +20,9 @@ export default function Login() {
   async function onSubmit(event) {
     event.preventDefault();
     const fields = {};
-    if (!values.email.trim()) fields.email = ["Enter your e-mail address."];
+    const email = values.email.trim();
+    if (!email) fields.email = ["Enter your e-mail address."];
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fields.email = ["Enter a valid e-mail address."];
     if (!values.password) fields.password = ["Enter your password."];
     if (Object.keys(fields).length) {
       setErrors({ fields, general: [] });
@@ -30,9 +32,9 @@ export default function Login() {
     setBusy(true);
     setErrors({ fields: {}, general: [] });
     try {
-      // One step: a correct e-mail and password log the user in. The page then
-      // changes by itself to the dashboard (see GuestOnly in guards.jsx).
-      await login(values.email.trim(), values.password);
+      // A correct e-mail and password log the user in. The page then changes
+      // by itself to the dashboard (see GuestOnly in guards.jsx).
+      await login(email, values.password);
     } catch (error) {
       setErrors(parseErrors(error));
       setBusy(false);
@@ -42,7 +44,7 @@ export default function Login() {
   return (
     <AuthLayout>
       <h1 className="auth-title">Welcome Back</h1>
-      <p className="auth-sub">Sign in to your university account to continue.</p>
+      <p className="auth-sub">Log in to University Lost &amp; Found.</p>
 
       {sessionExpired && <Alert kind="info">Your session has ended. Please log in again.</Alert>}
       {errors.general.map((message) => (
@@ -50,7 +52,7 @@ export default function Login() {
       ))}
 
       <form ref={formRef} onSubmit={onSubmit} noValidate>
-        <Field label="University Email Address" name="email" type="email" autoComplete="username" required
+        <Field label="Email Address" name="email" type="email" autoComplete="username" required
           icon="mail" placeholder={`you@${EMAIL_DOMAIN}`}
           value={values.email} onChange={onChange} error={firstError(errors, "email")} />
         <PasswordField label="Password" name="password" autoComplete="current-password" required
@@ -60,16 +62,16 @@ export default function Login() {
           <Link to="/forgot-password">Forgot Password?</Link>
         </p>
         <button type="submit" className="btn btn-primary btn-block" disabled={busy} aria-busy={busy}>
-          {busy ? (
-            <><span className="spinner-ring btn-spinner" aria-hidden="true" /> Logging in…</>
-          ) : (
-            <>Login <Icon name="arrow-right" size={18} /></>
-          )}
+          {busy ? <><span className="spinner-ring btn-spinner" aria-hidden="true" /> Logging in…</> : "Login"}
         </button>
       </form>
 
-      <p className="auth-divider">New to University Lost &amp; Found?</p>
-      <Link className="btn btn-secondary btn-block auth-alt" to="/register">Create Account</Link>
+      <p className="auth-or">or</p>
+      <GoogleButton />
+
+      <p className="form-footer">
+        Don&apos;t have an account? <Link to="/register">Create Account</Link>
+      </p>
     </AuthLayout>
   );
 }

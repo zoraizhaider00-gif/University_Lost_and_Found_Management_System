@@ -143,7 +143,7 @@ function UserDashboard() {
       </section>
       {flash && <Alert kind="success">{flash}</Alert>}
 
-      <section className="stat-grid" aria-label="Overview">
+      <section className="stat-grid user-stats" aria-label="Overview">
         <Link to="/my/reports" className="card stat">
           <span>
             <span className="stat-label">My Reports</span>
@@ -158,20 +158,20 @@ function UserDashboard() {
           </span>
           <span className="stat-go"><Icon name="shield" size={20} /></span>
         </Link>
-        <Link to="/report/lost" className="card stat">
-          <span>
-            <span className="stat-label">I lost something</span>
-            <span className="stat-text">Report Lost</span>
-          </span>
-          <span className="stat-go"><Icon name="arrow-right" size={20} /></span>
-        </Link>
-        <Link to="/report/found" className="card stat">
-          <span>
-            <span className="stat-label">I found something</span>
-            <span className="stat-text">Report Found</span>
-          </span>
-          <span className="stat-go"><Icon name="arrow-right" size={20} /></span>
-        </Link>
+        {/* Both report options in one card, one below the other. */}
+        <section className="card report-box" aria-labelledby="report-box-title">
+          <h2 id="report-box-title">Report an Item</h2>
+          <Link to="/report/lost" className="report-option lost">
+            <span className="choice-icon" aria-hidden="true"><Icon name="search" size={18} /></span>
+            <strong>Report Lost</strong>
+            <Icon name="arrow-right" size={18} />
+          </Link>
+          <Link to="/report/found" className="report-option found">
+            <span className="choice-icon" aria-hidden="true"><Icon name="box" size={18} /></span>
+            <strong>Report Found</strong>
+            <Icon name="arrow-right" size={18} />
+          </Link>
+        </section>
       </section>
 
       <div className="two-columns">

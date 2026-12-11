@@ -28,8 +28,8 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  const login = useCallback(async (email, password) => {
-    const data = await api("/auth/login/", { method: "POST", body: { email, password } });
+  // Keeps the token and user the backend sent after a successful sign-in.
+  const remember = useCallback((data) => {
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     setUser(data.user);
@@ -37,6 +37,18 @@ export function AuthProvider({ children }) {
     setSignedOut(false);
     return data.user;
   }, []);
+
+  const login = useCallback(async (email, password) => {
+    const data = await api("/auth/login/", { method: "POST", body: { email, password } });
+    return remember(data);
+  }, [remember]);
+
+  // "Continue with Google": the backend checks Google's ID token, then logs the
+  // user in (or creates the account) and answers like the normal login.
+  const loginWithGoogle = useCallback(async (credential) => {
+    const data = await api("/auth/google/", { method: "POST", body: { credential } });
+    return remember(data);
+  }, [remember]);
 
   const logout = useCallback(async () => {
     try {
@@ -66,8 +78,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, isStaff: Boolean(user?.is_staff), login, logout, sessionExpired, signedOut }),
-    [user, login, logout, sessionExpired, signedOut]
+    () => ({ user, isStaff: Boolean(user?.is_staff), login, loginWithGoogle, logout, sessionExpired, signedOut }),
+    [user, login, loginWithGoogle, logout, sessionExpired, signedOut]
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

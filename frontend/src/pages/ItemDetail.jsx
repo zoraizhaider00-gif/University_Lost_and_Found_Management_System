@@ -47,7 +47,7 @@ export default function ItemDetail() {
 
   return (
     <>
-      <Link to={isOwner ? "/my/reports" : item.item_type === "found" ? "/found" : "/items"} className="back-link">
+      <Link to={isOwner ? "/my/reports" : "/items"} className="back-link">
         <Icon name="arrow-left" size={18} /> {isOwner ? "My reports" : item.item_type === "found" ? "Found items" : "Search"}
       </Link>
       {flash && <Alert kind="success">{flash}</Alert>}
@@ -119,7 +119,7 @@ export default function ItemDetail() {
           {!isOwner && item.item_type === "lost" && (
             <p className="muted small">
               This is a lost report. If you found this item, <Link to="/report/found">report it as found</Link>;
-              owners claim items on the <Link to="/found">Found Items</Link> page.
+              owners claim found items from <Link to="/items?item_type=found">Search Items</Link>.
             </p>
           )}
         </section>

@@ -231,6 +231,15 @@ class SearchTests(TestCase):
         self.assertEqual(self.search(item_type="found", keyword="gate"), [self.found_old.id])
         self.assertEqual(self.search(item_type="found", date=str(days_ago(2))), [self.found_new.id])
 
+    def test_all_lists_lost_and_found_reports_together(self):
+        everything = {self.item_a.id, self.item_b.id, self.item_c.id, self.found_old.id, self.found_new.id}
+        self.assertEqual(set(self.search(item_type="all")), everything)
+        self.assertEqual(self.search(item_type="all", keyword="gate"), [self.found_old.id])
+        self.assertEqual(set(self.search(item_type="all", category=self.phone.id)),
+                         {self.item_b.id, self.found_new.id})
+        response = self.client.get(self.URL, {"item_type": "everything"})
+        self.assertEqual(response.status_code, 400)
+
     def test_found_reports_stay_in_the_database_and_can_be_opened(self):
         self.assertEqual(Item.objects.filter(item_type=Item.FOUND).count(), 2)
         self.assertEqual(self.client.get(f"{self.URL}{self.found_old.id}/").status_code, 200)

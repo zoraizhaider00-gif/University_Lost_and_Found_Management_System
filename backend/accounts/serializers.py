@@ -17,6 +17,32 @@ class UserSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+def university_domain():
+    return settings.UNIVERSITY_EMAIL_DOMAIN.lower()
+
+
+def check_new_email(value):
+    """The rules for the e-mail address of a new account (used by both registration steps)."""
+    value = value.strip().lower()
+    domain = university_domain()
+    if not value.endswith("@" + domain):
+        raise serializers.ValidationError(
+            f"Only university email addresses ending with @{domain} can register."
+        )
+    if User.objects.filter(email__iexact=value).exists():
+        raise serializers.ValidationError("An account with this email already exists.")
+    return value
+
+
+class RegisterEmailSerializer(serializers.Serializer):
+    """Step 1 of the registration page: is this e-mail address allowed and still free?"""
+
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        return check_new_email(value)
+
+
 class RegisterSerializer(serializers.ModelSerializer):
     email = serializers.EmailField()
     password = serializers.CharField(
@@ -44,15 +70,7 @@ class RegisterSerializer(serializers.ModelSerializer):
         return value.strip()
 
     def validate_email(self, value):
-        value = value.strip().lower()
-        domain = settings.UNIVERSITY_EMAIL_DOMAIN.lower()
-        if not value.endswith("@" + domain):
-            raise serializers.ValidationError(
-                f"Only university email addresses ending with @{domain} can register."
-            )
-        if User.objects.filter(email__iexact=value).exists():
-            raise serializers.ValidationError("An account with this email already exists.")
-        return value
+        return check_new_email(value)
 
     def validate(self, attrs):
         # Uses the password rules from AUTH_PASSWORD_VALIDATORS in settings.py.
@@ -97,6 +115,41 @@ class EmailSerializer(serializers.Serializer):
     email = serializers.EmailField()
 
 
+INVALID_RESET_LINK = (
+    "This password reset link is invalid, has expired or has already been used. "
+    "Please ask for a new link."
+)
+
+
+def user_for_reset_link(uid, token):
+    """
+    The user a reset link belongs to, or None when the link cannot be used.
+
+    Django's token generator signs the user id, the current password hash, the
+    last login time and a timestamp. So a link stops working when it is older
+    than PASSWORD_RESET_TIMEOUT, and also once it has been used (the password
+    hash changes), and it cannot be changed to point at another user.
+    """
+    user = user_from_uid(uid)
+    if user is None or not user.is_active or not default_token_generator.check_token(user, token):
+        return None
+    return user
+
+
+class PasswordResetLinkSerializer(serializers.Serializer):
+    """Is a reset link (uid + token) still usable? Checked when the reset page opens."""
+
+    uid = serializers.CharField()
+    token = serializers.CharField()
+
+    def validate(self, attrs):
+        user = user_for_reset_link(attrs["uid"], attrs["token"])
+        if user is None:
+            raise serializers.ValidationError(INVALID_RESET_LINK)
+        attrs["user"] = user
+        return attrs
+
+
 class PasswordResetConfirmSerializer(serializers.Serializer):
     uid = serializers.CharField()
     token = serializers.CharField()
@@ -105,13 +158,9 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     )
 
     def validate(self, attrs):
-        user = user_from_uid(attrs["uid"])
-        if (
-            user is None
-            or not user.is_active
-            or not default_token_generator.check_token(user, attrs["token"])
-        ):
-            raise serializers.ValidationError("This password reset link is invalid or has expired.")
+        user = user_for_reset_link(attrs["uid"], attrs["token"])
+        if user is None:
+            raise serializers.ValidationError(INVALID_RESET_LINK)
         try:
             password_validation.validate_password(attrs["password"], user)
         except DjangoValidationError as exc:

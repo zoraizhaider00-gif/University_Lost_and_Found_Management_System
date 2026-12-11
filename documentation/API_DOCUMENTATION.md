@@ -31,12 +31,15 @@ Every example below was produced by running the real backend (MySQL 8).
 | POST | `/api/auth/login/` | Anyone | Log in with e-mail and password and get a token (single step) |
 | POST | `/api/auth/logout/` | User | Log out (the token is deleted) |
 | POST | `/api/auth/password-reset/` | Anyone | E-mail a password reset link |
-| POST | `/api/auth/password-reset/confirm/` | Anyone | Set a new password with the link from the e-mail |
+| POST | `/api/auth/register/check-email/` | Anyone | Step 1 of registration: `{ email }` → 200 `{ email }` if it is a free university address, else 400 |
+| POST | `/api/auth/google/` | Anyone | Continue with Google: `{ credential }` (Google ID token) → `{ token, user, created }`; 503 if `GOOGLE_CLIENT_ID` is not set |
+| POST | `/api/auth/password-reset/validate/` | Anyone | `{ uid, token }` → 200 if the link is still usable, else 400 (invalid, expired or already used) |
+| POST | `/api/auth/password-reset/confirm/` | Anyone | Set a new password with the link from the e-mail (one use; it then stops working) |
 | GET | `/api/categories/` | User | Categories for drop-downs |
 | GET | `/api/locations/` | User | Locations for drop-downs |
 | POST | `/api/items/` | User | Report a lost or found item (with photos) |
 | GET | `/api/items/` | User | Approved lost reports, for Search Items (filters: category, location, date, keyword) |
-| GET | `/api/items/?item_type=found` | User | Approved found reports, for the Found Items page (same filters) |
+| GET | `/api/items/?item_type=found` | User | Approved found reports only (same filters). `item_type=all` lists lost and found together; the Search Items page uses it |
 | GET | `/api/items/mine/` | User | My own reports and their status |
 | GET | `/api/items/moderation/` | Staff | Reports by status, for the Approve Reports page |
 | POST | `/api/items/<id>/approve/`, `/unlist/`, `/close/` | Staff | Approve, hide again, or close (reject) a report |
@@ -474,7 +477,7 @@ The number in `{ "0": ... }` is the position of the bad file in your upload (the
 **Purpose:** list the items that an admin has approved (`listed`), **one kind at a time**. **Authentication:** user.
 
 * `GET /api/items/` returns approved **lost** reports only. The website's **Search Items** page uses it.
-* `GET /api/items/?item_type=found` returns approved **found** reports only. The **Found Items** page uses it; owners open their item there and claim it.
+* `GET /api/items/?item_type=found` returns approved **found** reports only. `item_type=all` returns both kinds; the website's **Search Items** page sends it by default and has a Type filter. Owners open a found item there and claim it.
 
 Found reports are never mixed into the first list, whatever the other filters are. Pending and closed items never appear in either list. Newest first. The answer comes in pages (section 2).
 
@@ -658,7 +661,7 @@ The same rules as changing a report apply: only the reporter, only while `pendin
 
 | Action | Allowed when the report is | New status |
 |---|---|---|
-| `approve` | `pending` | `listed` (it appears on Search Items or Found Items) |
+| `approve` | `pending` | `listed` (it appears on Search Items) |
 | `unlist` | `listed` | `pending` (hidden from the search again) |
 | `close` | `pending` or `listed` | `closed` (used to reject a report) |
 

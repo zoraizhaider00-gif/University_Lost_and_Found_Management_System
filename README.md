@@ -43,7 +43,7 @@ Also in this file: [Folder structure](#folder-structure) · [Running everything 
 * Create an account with a **university e-mail address** (`@student.uol.edu.pk`), optionally with a student ID and phone number. The account can be used **immediately** – there is no verification code or e-mail link.
 * **Report a lost item** or a **found item**: item name, category, location, date, description, private identifying details (only the reporter and admins see them) and up to 5 photos.
 * **Search Items** lists the approved **lost** reports, filtered by keyword, category, location and date.
-* **Found Items** lists the approved **found** reports (same filters). Open yours and **claim** it: describe why it is yours and add a photo as proof.
+* **Search Items** lists the approved lost **and** found reports together, with a **Type** filter (Lost and found / Lost items / Found items). Open a found item that is yours and **claim** it: describe why it is yours and add a photo as proof.
 * Follow everything on **My Reports**, **My Claims**, the **Dashboard** and the **Notifications** page (bell icon with an unread counter).
 * Reset a forgotten password by e-mail.
 
@@ -336,11 +336,11 @@ Other tasks in the same menu: *Backend: apply database migrations*, *Backend: cr
 
 ## 14. Login and authentication process
 
-Login is a **single step**. There is no two-step verification, no one-time code, no SMS and no e-mail link to open.
+Login is a **single step**: e-mail and password, or **Continue with Google**.
 
-1. **Register** on `/register` with a `@student.uol.edu.pk` address, your name and a password (student ID and phone are optional). After **Create Account** you are logged in and taken to your dashboard straight away.
+1. **Register** on `/register`. Step 1: enter your `@student.uol.edu.pk` address and press **Continue** (the backend checks the domain and that it is not registered yet). Step 2: your name and a password (student ID and phone are optional). After **Create Account** you are logged in and taken to your dashboard straight away. Or press **Continue with Google** and choose your university Google account.
 2. **Log in** on `/login`: enter your e-mail and password → the frontend sends them to `POST /api/auth/login/` → the backend checks them → if they are correct it returns a **token** and your user details → you go directly to the dashboard.
-3. The menu and dashboard depend on your **role**. Normal users see Search Items, Found Items, Report Lost / Found, My Reports and My Claims. **Admins** get their own menu (**Dashboard, Approve Reports, Verify Claims, Search Items, Activity Log**) and an admin dashboard with the numbers that need attention.
+3. The menu and dashboard depend on your **role**. Normal users see Search Items, Report Item (one page where you choose **Report Lost** or **Report Found**), My Reports and My Claims. **Admins** get their own menu (**Dashboard, Approve Reports, Verify Claims, Search Items, Activity Log**) and an admin dashboard with the numbers that need attention.
 4. **Log out** with the menu: the token is deleted on the server, so it can never be used again.
 
 What keeps it secure:
@@ -352,7 +352,20 @@ What keeps it secure:
 * Disabled accounts (*Active* unticked in the admin panel) cannot log in.
 * CORS allows only the React app's address; uploads are checked to be real images within the size limit.
 
-Forgot the password? **Forgot Password?** on the login page e-mails a reset link (printed in the Django terminal while developing).
+Forgot the password? **Forgot Password?** on the login page opens **Forgot Your Password?**. Enter your e-mail and press **Send Reset Link**. The answer is always the same neutral message, so nobody can find out which addresses have an account. If the account exists, an e-mail with a link to `FRONTEND_URL/reset-password?uid=…&token=…` is sent (printed in the Django terminal while developing). The link opens **Reset Your Password**: the page first checks the link, then you type the new password twice and press **Reset Password**. The password is saved with Django's normal hashing, every login token of the account is deleted, and you are taken to the login page. The link works for `PASSWORD_RESET_TIMEOUT` seconds (1 hour by default) and **only once**: the token is built from the current password hash, so it stops working the moment the password changes. Google-only accounts can use the same page to set a password.
+
+### Google sign-in setup
+
+"Continue with Google" uses Google Identity Services: Google gives the browser a signed **ID token**, the frontend sends it to `POST /api/auth/google/`, and the backend checks its signature, audience (your Client ID), issuer and that the e-mail is verified. A known e-mail logs in; a new `@student.uol.edu.pk` e-mail gets an account (without a password); any other e-mail is refused.
+
+1. Open https://console.cloud.google.com/ and create (or choose) a project.
+2. **APIs & Services → OAuth consent screen**: choose *External* (or *Internal* if the project belongs to the university's Google Workspace), fill in the app name and support e-mail, and save. While the app is in *Testing*, add the Google accounts that may sign in as **test users**.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**, type **Web application**.
+4. Under **Authorized JavaScript origins** add `http://localhost:3000` and `http://127.0.0.1:3000` (and your real address later). No redirect URI is needed.
+5. Copy the **Client ID** (it ends with `.apps.googleusercontent.com`). Put it in `backend/.env` as `GOOGLE_CLIENT_ID=` and in `frontend/.env` as `VITE_GOOGLE_CLIENT_ID=`. No client secret is needed.
+6. Restart both servers.
+
+Google sign-in only works for e-mails Google knows: the university address must be a Google (Workspace) account. If it is not, students simply register with e-mail and password.
 
 ---
 
@@ -381,7 +394,7 @@ To make another user an admin: admin panel → **Users** → open the user → t
 1. On the website click **Create Account** and register with an `@student.uol.edu.pk` address. You land on your dashboard.
 2. **Report Found**: fill in the form, add a photo, send. It shows as *Waiting for approval* in **My Reports**.
 3. Log in on the website as the admin → **Approve Reports** → **Approve**. (The admin panel can do it too: **Items** → tick the report → choose *Approve selected reports* → **Go**.)
-4. Log out, register a second student. **Found Items** shows the report (**Search Items** lists only approved *lost* reports). Open it and click **This is mine, claim it**; write the proof and add a photo.
+4. Log out, register a second student. **Search Items** shows the report (choose *Found items* in **Type** to see only found reports). Open it and click **This is mine, claim it**; write the proof and add a photo.
 5. Log in on the website with the admin account. **Verify Claims** → **Start review** → **Approve** (add a note such as where to collect the item).
 6. The item is now closed; the second student's **My Claims** shows *Approved* with your note, and the bell shows a new notification.
 7. When the student collects the item: **Verify Claims** → **Mark as handed over**. The claim becomes *Completed* and the return record gets its date.
@@ -399,9 +412,12 @@ All addresses start with `http://127.0.0.1:8000`. "User" means a logged-in user 
 | POST | `/api/auth/login/` | Anyone | Log in with e-mail + password → `{ token, user }` |
 | POST | `/api/auth/logout/` | User | Log out (deletes the token) |
 | POST | `/api/auth/password-reset/` | Anyone | E-mail a password reset link |
-| POST | `/api/auth/password-reset/confirm/` | Anyone | Set the new password |
+| POST | `/api/auth/register/check-email/` | Anyone | Step 1 of registration: is this e-mail allowed and free? |
+| POST | `/api/auth/google/` | Anyone | "Continue with Google": `{ credential }` (Google ID token) → `{ token, user, created }` |
+| POST | `/api/auth/password-reset/validate/` | Anyone | Is this reset link (`uid`, `token`) still usable? |
+| POST | `/api/auth/password-reset/confirm/` | Anyone | Set the new password (the link then stops working) |
 | GET | `/api/categories/`, `/api/locations/` | User | Drop-down lists (staff: `?details=true` adds the number of reports) |
-| GET | `/api/items/` | User | Approved **lost** reports, for Search Items (`keyword`, `category`, `location`, `date`, `page`) |
+| GET | `/api/items/` | User | Approved reports for Search Items (`item_type` = `lost` (default), `found` or `all`; `keyword`, `category`, `location`, `date`, `page`) |
 | POST | `/api/items/` | User | Report an item (multipart, photos in `uploaded_photos`) |
 | GET | `/api/items/mine/` | User | My reports with status |
 | GET | `/api/items/<id>/` | User | One item |
@@ -427,7 +443,7 @@ Full request and response examples: **`documentation/API_DOCUMENTATION.md`**.
 
 ## Testing
 
-### Automated backend tests (211 tests)
+### Automated backend tests (227 tests)
 
 With the virtual environment active, in `backend` (or **Run Task → Backend: run automated tests**):
 
@@ -435,7 +451,7 @@ With the virtual environment active, in `backend` (or **Run Task → Backend: ru
 python manage.py test
 ```
 
-Django creates a temporary MySQL database `test_university_lost_and_found` (your real data is not touched) and the run must end with `OK`. The tests cover registration and single-step login, permissions, reports and photos, search and filters, the whole claim workflow, notifications, the admin panel, database constraints, deletion protection and the migrations.
+Django creates a temporary MySQL database `test_university_lost_and_found` (your real data is not touched) and the run must end with `OK`. The tests cover registration (both steps), single-step login, Google sign-in (with Google's check replaced by a stand-in), the password reset link (valid, wrong user, expired, used twice), permissions, reports and photos, search and filters, the whole claim workflow, notifications, the admin panel, database constraints, deletion protection and the migrations.
 
 ### Frontend build check
 

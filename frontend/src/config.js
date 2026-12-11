@@ -11,3 +11,7 @@ export const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || `${API_URL.replace(/\
 export const EMAIL_DOMAIN = import.meta.env.VITE_UNIVERSITY_EMAIL_DOMAIN || "student.uol.edu.pk";
 export const MAX_PHOTO_SIZE_MB = Number(import.meta.env.VITE_MAX_PHOTO_SIZE_MB || 5);
 export const MAX_PHOTOS_PER_ITEM = Number(import.meta.env.VITE_MAX_PHOTOS_PER_ITEM || 5);
+
+// "Continue with Google": the OAuth 2.0 Client ID from Google Cloud Console.
+// It must be the same as GOOGLE_CLIENT_ID in the backend's .env. Empty = switched off.
+export const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || "").trim();

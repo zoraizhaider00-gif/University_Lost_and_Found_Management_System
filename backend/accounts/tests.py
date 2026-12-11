@@ -485,3 +485,176 @@ class StaffUserApiTests(TestCase):
         self.assertEqual(self.client.post(f"/api/users/{self.admin.pk}/deactivate/").status_code, 403)
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get("/api/users/").status_code, 401)
+
+CHECK_EMAIL_URL = "/api/auth/register/check-email/"
+RESET_VALIDATE_URL = "/api/auth/password-reset/validate/"
+GOOGLE_URL = "/api/auth/google/"
+
+
+@override_settings(UNIVERSITY_EMAIL_DOMAIN="student.uol.edu.pk")
+class RegisterCheckEmailTests(TestCase):
+    """Step 1 of the registration page."""
+
+    def setUp(self):
+        self.client = APIClient()
+        make_user("70144204")
+
+    def check(self, email):
+        return self.client.post(CHECK_EMAIL_URL, {"email": email}, format="json")
+
+    def test_a_free_university_address_is_accepted(self):
+        response = self.check(" 70999999@Student.UOL.edu.pk ")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {"email": "70999999@student.uol.edu.pk"})
+        self.assertEqual(User.objects.count(), 1)  # nothing is created in step 1
+
+    def test_other_domains_and_bad_addresses_are_refused(self):
+        for email in ("someone@gmail.com", "not-an-email", ""):
+            response = self.check(email)
+            self.assertEqual(response.status_code, 400, email)
+            self.assertIn("email", response.data)
+
+    def test_an_existing_account_is_refused(self):
+        response = self.check("70144204@STUDENT.uol.edu.pk")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("already exists", str(response.data["email"][0]))
+
+
+class PasswordResetLinkTests(TestCase):
+    """The reset page checks the link as soon as it opens, and the link works only once."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.user = make_user("70144204")
+        self.uid = uid_of(self.user)
+        self.token = default_token_generator.make_token(self.user)
+
+    def validate(self, uid, token):
+        return self.client.post(RESET_VALIDATE_URL, {"uid": uid, "token": token}, format="json")
+
+    def test_a_fresh_link_is_valid_and_a_broken_one_is_not(self):
+        self.assertEqual(self.validate(self.uid, self.token).status_code, 200)
+        self.assertEqual(self.validate(self.uid, "1-wrongtoken").status_code, 400)
+        self.assertEqual(self.validate("bm9wZQ", self.token).status_code, 400)
+        other = make_user("70144205")
+        self.assertEqual(self.validate(uid_of(other), self.token).status_code, 400)
+
+    def test_the_link_cannot_be_used_twice(self):
+        first = self.client.post(
+            RESET_CONFIRM_URL, {"uid": self.uid, "token": self.token, "password": NEW_PASSWORD}, format="json"
+        )
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(self.validate(self.uid, self.token).status_code, 400)
+        again = self.client.post(
+            RESET_CONFIRM_URL, {"uid": self.uid, "token": self.token, "password": "Yet-An0ther!2028"},
+            format="json",
+        )
+        self.assertEqual(again.status_code, 400)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password(NEW_PASSWORD))
+
+    @override_settings(PASSWORD_RESET_TIMEOUT=-1)
+    def test_an_expired_link_is_refused(self):
+        self.assertEqual(self.validate(self.uid, self.token).status_code, 400)
+
+    @override_settings(PASSWORD_RESET_TIMEOUT=3600, FRONTEND_URL="https://app.example.com")
+    def test_the_email_says_how_long_the_link_works(self):
+        self.client.post(RESET_URL, {"email": self.user.email}, format="json")
+        self.assertIn("works for 1 hour and can be used only once", mail.outbox[0].body)
+
+
+@override_settings(GOOGLE_CLIENT_ID="test-client.apps.googleusercontent.com",
+                   UNIVERSITY_EMAIL_DOMAIN="student.uol.edu.pk")
+class GoogleLoginTests(TestCase):
+    """
+    "Continue with Google". Google's signature check is replaced by a stub here
+    (no network in tests); accounts/google.py is the part that calls Google.
+    """
+
+    def setUp(self):
+        self.client = APIClient()
+
+    def google(self, claims=None, error=None):
+        from .google import GoogleTokenError
+
+        target = "accounts.views.verify_google_id_token"
+        if error:
+            patcher = mock.patch(target, side_effect=GoogleTokenError("bad"))
+        else:
+            patcher = mock.patch(target, return_value=claims)
+        with patcher as verify:
+            response = self.client.post(GOOGLE_URL, {"credential": "header.payload.signature"}, format="json")
+        return response, verify
+
+    def test_a_new_university_user_gets_an_account_and_a_token(self):
+        response, verify = self.google(
+            {"email": "70999999@student.uol.edu.pk", "email_verified": True, "name": "Ali Raza"}
+        )
+        self.assertEqual(response.status_code, 201, response.data)
+        verify.assert_called_once_with("header.payload.signature")
+        user = User.objects.get(email="70999999@student.uol.edu.pk")
+        self.assertEqual(user.full_name, "Ali Raza")
+        self.assertFalse(user.has_usable_password())
+        self.assertTrue(response.data["created"])
+        self.assertEqual(response.data["token"], Token.objects.get(user=user).key)
+        self.assertEqual(response.data["user"]["email"], user.email)
+        # The token works for the rest of the API.
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {response.data['token']}")
+        self.assertEqual(self.client.get("/api/items/mine/").status_code, 200)
+
+    def test_an_existing_user_is_logged_in_and_nothing_is_created(self):
+        user = make_user("70144204", "Test Student")
+        response, _ = self.google({"email": "70144204@STUDENT.uol.edu.pk", "email_verified": True, "name": "X"})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.data["created"])
+        self.assertEqual(response.data["user"]["id"], user.id)
+        self.assertEqual(User.objects.count(), 1)
+        user.refresh_from_db()
+        self.assertEqual(user.full_name, "Test Student")
+        self.assertTrue(user.check_password(PASSWORD))  # the password is not touched
+
+    def test_a_non_university_google_account_cannot_create_an_account(self):
+        response, _ = self.google({"email": "someone@gmail.com", "email_verified": True, "name": "Someone"})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("@student.uol.edu.pk", response.data["detail"])
+        self.assertFalse(User.objects.filter(email="someone@gmail.com").exists())
+
+    def test_a_disabled_account_cannot_log_in_with_google(self):
+        user = make_user("70144204")
+        user.is_active = False
+        user.save()
+        response, _ = self.google({"email": user.email, "email_verified": True})
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(Token.objects.filter(user=user).exists())
+
+    def test_an_invalid_google_token_is_refused(self):
+        response, _ = self.google(error=True)
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_the_credential_is_required(self):
+        response = self.client.post(GOOGLE_URL, {}, format="json")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("credential", response.data)
+
+    @override_settings(GOOGLE_CLIENT_ID="")
+    def test_google_sign_in_is_off_without_a_client_id(self):
+        response = self.client.post(GOOGLE_URL, {"credential": "x"}, format="json")
+        self.assertEqual(response.status_code, 503)
+
+    def test_the_real_check_refuses_unverified_emails_and_other_issuers(self):
+        from .google import GoogleTokenError, verify_google_id_token
+
+        target = "accounts.google.id_token.verify_oauth2_token"
+        for claims in ({"iss": "accounts.google.com", "email": "a@student.uol.edu.pk", "email_verified": False},
+                       {"iss": "evil.example.com", "email": "a@student.uol.edu.pk", "email_verified": True}):
+            with mock.patch(target, return_value=claims):
+                with self.assertRaises(GoogleTokenError):
+                    verify_google_id_token("token")
+        with mock.patch(target, side_effect=ValueError("Token expired")):
+            with self.assertRaises(GoogleTokenError):
+                verify_google_id_token("token")
+        good = {"iss": "https://accounts.google.com", "email": "a@student.uol.edu.pk", "email_verified": True}
+        with mock.patch(target, return_value=good) as verify:
+            self.assertEqual(verify_google_id_token("token"), good)
+        self.assertEqual(verify.call_args.args[2], "test-client.apps.googleusercontent.com")

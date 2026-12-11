@@ -30,7 +30,7 @@ export default function MyClaims() {
       {data && data.results.length === 0 && (
         <EmptyState icon="shield" title="You have not claimed anything yet">
           <p>Found your item among the found reports? Open it and send a claim.</p>
-          <Link className="btn btn-primary" to="/found">Browse found items</Link>
+          <Link className="btn btn-primary" to="/items?item_type=found">Browse found items</Link>
         </EmptyState>
       )}
       {data && data.results.length > 0 && (

@@ -114,9 +114,7 @@ export default function Layout() {
                   <>
                     <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
                     <NavLink to="/items" end className={linkClass}>Search Items</NavLink>
-                    <NavLink to="/found" className={linkClass}>Found Items</NavLink>
-                    <NavLink to="/report/lost" className={linkClass}>Report Lost</NavLink>
-                    <NavLink to="/report/found" className={linkClass}>Report Found</NavLink>
+                    <NavLink to="/report" className={linkClass}>Report Item</NavLink>
                     <NavLink to="/my/reports" className={linkClass}>My Reports</NavLink>
                     <NavLink to="/my/claims" className={linkClass}>My Claims</NavLink>
                   </>

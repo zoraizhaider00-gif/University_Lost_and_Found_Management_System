@@ -169,12 +169,14 @@ function ReportFormBody({ item, initialType }) {
             <label className={`choice choice-lost${values.item_type === "lost" ? " selected" : ""}`}>
               <input type="radio" name="item_type" value="lost" checked={values.item_type === "lost"} onChange={onChange}
                 aria-invalid={errors.fields.item_type ? "true" : undefined} />
-              <span><strong>I lost something</strong><small>Report a lost item</small></span>
+              <span className="choice-icon" aria-hidden="true"><Icon name="search" size={20} /></span>
+              <span><strong>Report Lost</strong><small>I lost something on campus</small></span>
             </label>
             <label className={`choice choice-found${values.item_type === "found" ? " selected" : ""}`}>
               <input type="radio" name="item_type" value="found" checked={values.item_type === "found"} onChange={onChange}
                 aria-invalid={errors.fields.item_type ? "true" : undefined} />
-              <span><strong>I found something</strong><small>Report a found item</small></span>
+              <span className="choice-icon" aria-hidden="true"><Icon name="box" size={20} /></span>
+              <span><strong>Report Found</strong><small>I found something on campus</small></span>
             </label>
             {firstError(errors, "item_type") && <p className="field-error">{firstError(errors, "item_type")}</p>}
           </fieldset>
