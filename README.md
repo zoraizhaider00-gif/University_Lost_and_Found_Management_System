@@ -361,7 +361,7 @@ Forgot the password? **Forgot Password?** on the login page opens **Forgot Your 
 1. Open https://console.cloud.google.com/ and create (or choose) a project.
 2. **APIs & Services → OAuth consent screen**: choose *External* (or *Internal* if the project belongs to the university's Google Workspace), fill in the app name and support e-mail, and save. While the app is in *Testing*, add the Google accounts that may sign in as **test users**.
 3. **APIs & Services → Credentials → Create credentials → OAuth client ID**, type **Web application**.
-4. Under **Authorized JavaScript origins** add `http://localhost:3000` and `http://127.0.0.1:3000` (and your real address later). No redirect URI is needed.
+4. Under **Authorized JavaScript origins** add `http://localhost`, `http://localhost:3000` and `http://127.0.0.1:3000` (and your real address later). Google needs the plain `http://localhost` entry as well as the one with the port for local testing. No redirect URI is needed, because the button uses Google's pop-up.
 5. Copy the **Client ID** (it ends with `.apps.googleusercontent.com`). Put it in `backend/.env` as `GOOGLE_CLIENT_ID=` and in `frontend/.env` as `VITE_GOOGLE_CLIENT_ID=`. No client secret is needed.
 6. Restart both servers.
 
