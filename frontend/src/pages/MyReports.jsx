@@ -53,7 +53,7 @@ export default function MyReports() {
 
       <p className="legend">
         <strong>Waiting for approval:</strong> only you can see it. <strong>Listed:</strong> everybody can find it.{" "}
-        <strong>Closed:</strong> it was returned or closed.
+        <strong>Found:</strong> collect it from the Administration Office. <strong>Closed:</strong> it was returned or closed.
       </p>
 
       {loading && !data && <Spinner />}
@@ -70,7 +70,7 @@ export default function MyReports() {
           <div className="grid">
             {data.results.map((item) => (
               <ItemCard key={item.id} item={item} showStatus>
-                {item.status !== "closed" && (
+                {!["closed", "found"].includes(item.status) && (
                   <>
                     <Link className="btn btn-secondary btn-sm" to={`/items/${item.id}/edit`}>
                       <Icon name="edit" size={14} /> Change

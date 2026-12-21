@@ -13,6 +13,7 @@ const ICON = {
   claim_rejected: "x",
   item_status: "clipboard",
   item_returned: "handover",
+  item_match: "search",
   account: "mail",
 };
 

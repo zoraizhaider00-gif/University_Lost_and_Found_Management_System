@@ -10,11 +10,19 @@ import { formatDate, formatDateTime, pluralize } from "../utils";
 const TABS = [
   ["pending", "Waiting for approval"],
   ["listed", "Listed"],
+  ["found", "Found"],
   ["closed", "Closed"],
 ];
 
 // The colour of the line on the left of each card.
-const LINE = { pending: "claim-pending", listed: "claim-approved", closed: "claim-completed" };
+const LINE = { pending: "claim-pending", listed: "claim-approved", found: "claim-under_review", closed: "claim-completed" };
+
+// The "Mark as Found" e-mail, which is tracked apart from the report's status.
+const EMAIL_STATUS = {
+  sent: ["E-mail sent", "success"],
+  failed: ["E-mail failed", "danger"],
+  pending: ["E-mail not sent yet", "warning"],
+};
 
 // What each button does: the dialog text and the message after it worked.
 const ACTIONS = {
@@ -67,6 +75,7 @@ export default function StaffReports() {
   const [ask, setAsk] = useState(null); // { item, action }
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [working, setWorking] = useState(null); // id of the report whose button is busy
 
   function update(changes) {
     const next = { status, item_type: itemType, keyword, ...changes };
@@ -89,6 +98,22 @@ export default function StaffReports() {
       setAsk(null);
       setBusy(false);
       reload(); // show what the backend really did
+    }
+  }
+
+  // "Mark as Found" and "Retry Email" run at once, without a dialog: one click.
+  async function foundAction(item, name) {
+    if (working) return; // a click is already being processed
+    setWorking(item.id);
+    try {
+      const answer = await api(`/items/${item.id}/${name}/`, { method: "POST" });
+      const sent = answer.item.found_email?.status === "sent";
+      setNotice({ kind: sent ? "success" : "warning", text: answer.message });
+    } catch (failure) {
+      setNotice({ kind: "error", error: failure });
+    } finally {
+      setWorking(null);
+      reload();
     }
   }
 
@@ -128,7 +153,7 @@ export default function StaffReports() {
         <button type="submit" className="btn btn-primary"><Icon name="search" size={18} /> Search</button>
       </form>
 
-      {notice?.kind === "success" && <Alert kind="success">{notice.text}</Alert>}
+      {(notice?.kind === "success" || notice?.kind === "warning") && <Alert kind={notice.kind}>{notice.text}</Alert>}
       {notice?.kind === "error" && <ErrorAlert error={notice.error} />}
 
       {loading && !data && <Spinner />}
@@ -178,11 +203,34 @@ export default function StaffReports() {
                       <p className="remarks"><strong>Private details (only staff and the reporter see them):</strong> {item.identifying_features}</p>
                     )}
                     <p className="muted small">Sent {formatDateTime(item.created_at)}</p>
+                    {item.status === "found" && item.found_email && (
+                      <p className="small found-email">
+                        <span className={`badge badge-${EMAIL_STATUS[item.found_email.status][1]}`}>
+                          {EMAIL_STATUS[item.found_email.status][0]}
+                        </span>
+                        {item.found_email.sent_at && <span className="muted"> on {formatDateTime(item.found_email.sent_at)}</span>}
+                        {item.found_email.status === "failed" && item.found_email.last_error && (
+                          <span className="muted"> · {item.found_email.last_error}</span>
+                        )}
+                      </p>
+                    )}
                     {item.status !== "closed" && (
                       <div className="button-row">
                         {item.status === "pending" && (
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => setAsk({ item, action: "approve" })}>
                             <Icon name="check" size={16} /> Approve
+                          </button>
+                        )}
+                        {item.status === "listed" && item.item_type === "lost" && (
+                          <button type="button" className="btn btn-primary btn-sm" disabled={Boolean(working)}
+                            aria-busy={working === item.id} onClick={() => foundAction(item, "mark_found")}>
+                            <Icon name="check-circle" size={16} /> {working === item.id ? "Marking as found…" : "Mark as Found"}
+                          </button>
+                        )}
+                        {item.status === "found" && ["failed", "pending"].includes(item.found_email?.status) && (
+                          <button type="button" className="btn btn-primary btn-sm" disabled={Boolean(working)}
+                            aria-busy={working === item.id} onClick={() => foundAction(item, "retry_email")}>
+                            <Icon name="mail" size={16} /> {working === item.id ? "Sending…" : "Retry Email"}
                           </button>
                         )}
                         {item.status === "listed" && (

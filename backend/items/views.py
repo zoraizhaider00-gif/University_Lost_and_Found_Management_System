@@ -7,7 +7,8 @@ from rest_framework.response import Response
 
 from audit.models import AdminActivityLog, log_admin_action
 
-from .models import Category, Item, Location
+from .found_email import FoundActionRefused, mark_found, retry_found_email
+from .models import Category, FoundEmail, Item, Location
 from .moderation import moderate
 from .serializers import (
     CategorySerializer,
@@ -22,7 +23,7 @@ class ReportLocked(APIException):
     status_code = status.HTTP_400_BAD_REQUEST
     default_detail = (
         "This report can no longer be changed or deleted, "
-        "because it is closed or someone has already claimed it."
+        "because it is closed, marked as found, or someone has already claimed it."
     )
     default_code = "report_locked"
 
@@ -149,11 +150,15 @@ class ItemViewSet(
                     (pending is the default; also listed or closed; item_type and keyword filters)
     approve    POST /api/items/<id>/approve/   pending -> listed (searchable)
     unlist     POST /api/items/<id>/unlist/    listed  -> pending (hidden from the search)
-    close      POST /api/items/<id>/close/     pending or listed -> closed (rejects a report)
+    close      POST /api/items/<id>/close/     pending, listed or found -> closed (rejects a report)
+    mark_found POST /api/items/<id>/mark_found/   an approved lost report -> found, and its
+                    reporter is e-mailed that the item is at the Administration Office
+    retry_email POST /api/items/<id>/retry_email/  send that e-mail again if it failed
+                    (the report's status does not change; see found_email.py)
     """
 
     serializer_class = ItemSerializer
-    STAFF_ACTIONS = ("moderation", "approve", "unlist", "close")
+    STAFF_ACTIONS = ("moderation", "approve", "unlist", "close", "mark_found", "retry_email")
 
     def get_permissions(self):
         if self.action in self.STAFF_ACTIONS:
@@ -163,7 +168,7 @@ class ItemViewSet(
         return [permissions.IsAuthenticated()]
 
     def get_queryset(self):
-        items = Item.objects.select_related("category", "location", "reporter").prefetch_related("photos")
+        items = Item.objects.select_related("category", "location", "reporter", "found_email").prefetch_related("photos")
         user = self.request.user
         if self.action == "list":
             # Only items approved by the admin can be searched.
@@ -242,6 +247,39 @@ class ItemViewSet(
     def close(self, request, pk=None):
         return self._moderate("close", "This report is already closed.")
 
+    # --- staff: Mark as Found and Retry Email ---------------------------------------
+
+    @action(detail=True, methods=["post"])
+    def mark_found(self, request, pk=None):
+        item = self.get_object()  # 404 for a report that does not exist
+        try:
+            record = mark_found(request.user, item.pk)
+        except FoundActionRefused as refused:
+            return Response({"detail": str(refused)}, status=status.HTTP_400_BAD_REQUEST)
+        if record.status == FoundEmail.SENT:
+            message = "Item successfully marked as Found. Email notification has been sent to the original reporter."
+        else:
+            message = ("Item marked as Found, but the email notification could not be sent. "
+                       "You can retry sending the email.")
+        return self._found_response(item, message)
+
+    @action(detail=True, methods=["post"])
+    def retry_email(self, request, pk=None):
+        item = self.get_object()
+        try:
+            record = retry_found_email(request.user, item.pk)
+        except FoundActionRefused as refused:
+            return Response({"detail": str(refused)}, status=status.HTTP_400_BAD_REQUEST)
+        if record.status == FoundEmail.SENT:
+            message = "Email notification successfully sent to the original reporter."
+        else:
+            message = "Email notification could not be sent. Please try again later."
+        return self._found_response(item, message)
+
+    def _found_response(self, item, message):
+        data = self.get_serializer(self.get_queryset().get(pk=item.pk)).data
+        return Response({"message": message, "item": data})
+
     def _moderate(self, name, refused):
         item = self.get_object()
         if moderate(self.request.user, Item.objects.filter(pk=item.pk), name) == 0:
@@ -265,8 +303,8 @@ class ItemViewSet(
             return super().destroy(request, *args, **kwargs)
 
     def ensure_not_locked(self, item):
-        """A closed report, or a report that has claims, can no longer be changed or deleted."""
+        """A closed or found report, or a report that has claims, can no longer be changed or deleted."""
         # Locking the row stops a claim being added at the same moment.
         item = Item.objects.select_for_update().get(pk=item.pk)
-        if item.status == Item.CLOSED or item.claims.exists():
+        if item.status in (Item.CLOSED, Item.MARKED_FOUND) or item.claims.exists():
             raise ReportLocked()

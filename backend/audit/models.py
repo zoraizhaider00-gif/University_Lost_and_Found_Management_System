@@ -17,6 +17,7 @@ class AdminActivityLog(models.Model):
     REPORT_APPROVED = "report_approved"
     REPORT_UNLISTED = "report_unlisted"
     REPORT_CLOSED = "report_closed"
+    REPORT_FOUND = "report_found"
     CLAIM_UNDER_REVIEW = "claim_under_review"
     CLAIM_APPROVED = "claim_approved"
     CLAIM_REJECTED = "claim_rejected"
@@ -28,6 +29,7 @@ class AdminActivityLog(models.Model):
         (REPORT_APPROVED, "Report approved"),
         (REPORT_UNLISTED, "Report unlisted"),
         (REPORT_CLOSED, "Report closed"),
+        (REPORT_FOUND, "Report marked as found"),
         (CLAIM_UNDER_REVIEW, "Claim put under review"),
         (CLAIM_APPROVED, "Claim approved"),
         (CLAIM_REJECTED, "Claim rejected"),

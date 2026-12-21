@@ -502,6 +502,7 @@ fieldset legend { margin-bottom: 10px; padding: 0; }
 /* Google's own sign-in button is drawn inside .google-slot by Google's script. */
 .google-area { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .google-slot { display: flex; justify-content: center; width: 100%; min-height: 44px; }
+.google-slot.is-busy { pointer-events: none; opacity: 0.6; }
 .google-off {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px;
   border: 1px solid var(--border-strong); border-radius: 999px; background: #fff; color: var(--muted);
@@ -702,7 +703,7 @@ a.row-main:hover .row-text strong { color: var(--royal); }
 }
 .note-claim_approved, .note-item_returned { background: var(--success-soft); color: var(--success); }
 .note-claim_rejected { background: var(--danger-soft); color: var(--danger); }
-.note-claim_submitted, .note-claim_under_review { background: var(--royal-soft); color: var(--royal); }
+.note-claim_submitted, .note-claim_under_review, .note-item_match { background: var(--royal-soft); color: var(--royal); }
 .note-body { min-width: 0; }
 .note-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .note-head h2 { font-size: 1rem; }
@@ -851,3 +852,6 @@ a.row-main:hover .row-text strong { color: var(--royal); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Staff: the e-mail status of a report marked as found. */
+.found-email { margin: 6px 0 0; }

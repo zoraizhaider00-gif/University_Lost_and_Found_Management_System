@@ -53,6 +53,9 @@ export default function GoogleButton({ text = "continue_with" }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
+  // Set while the backend is checking a Google token, so a second account pick
+  // (or a double click) cannot send another sign-in request at the same time.
+  const pendingRef = useRef(false);
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return undefined;
@@ -64,6 +67,12 @@ export default function GoogleButton({ text = "continue_with" }) {
           client_id: GOOGLE_CLIENT_ID,
           ux_mode: "popup",
           callback: async ({ credential }) => {
+            if (pendingRef.current) return;
+            if (!credential) {
+              setError("Google did not return a sign-in token. Please try again.");
+              return;
+            }
+            pendingRef.current = true;
             setError("");
             setBusy(true);
             try {
@@ -71,6 +80,8 @@ export default function GoogleButton({ text = "continue_with" }) {
             } catch (err) {
               setError(parseErrors(err).general[0] || "Google sign-in failed. Please try again.");
               setBusy(false);
+            } finally {
+              pendingRef.current = false;
             }
           },
         });
@@ -97,7 +108,7 @@ export default function GoogleButton({ text = "continue_with" }) {
 
   return (
     <div className="google-area" aria-busy={busy}>
-      <div className="google-slot" ref={slotRef} />
+      <div className={busy ? "google-slot is-busy" : "google-slot"} ref={slotRef} />
       {busy && <p className="google-note">Signing you in with Google…</p>}
       {unavailable && <p className="field-error" role="alert">Google sign-in could not be loaded. Check your internet connection.</p>}
       {error && <p className="field-error" role="alert">{error}</p>}

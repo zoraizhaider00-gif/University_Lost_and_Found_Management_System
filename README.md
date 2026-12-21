@@ -45,6 +45,7 @@ Also in this file: [Folder structure](#folder-structure) · [Running everything 
 * **Search Items** lists the approved **lost** reports, filtered by keyword, category, location and date.
 * **Search Items** lists the approved lost **and** found reports together, with a **Type** filter (Lost and found / Lost items / Found items). Open a found item that is yours and **claim** it: describe why it is yours and add a photo as proof.
 * Follow everything on **My Reports**, **My Claims**, the **Dashboard** and the **Notifications** page (bell icon with an unread counter).
+* **Get an e-mail when your lost item is found.** When an admin approves a *found* report, the backend compares it with the approved *lost* reports (same category, lost on the day it was found or up to 30 days before, and a shared word in the item name or the same location; the description adds to the score). The owner of the best match gets a website notification and the e-mail "Good News! Your Lost Item Has Been Found", telling them the item is at the University Administration Office. The finder is never told. If two owners match equally well, nobody is e-mailed and the admins get a notification to check. Each owner is told about a found item once; e-mails that failed can be sent again with `python manage.py retry_match_emails`. Details are in `backend/items/matching.py`.
 * Reset a forgotten password by e-mail.
 
 **For university staff (admins)**
@@ -52,9 +53,10 @@ Also in this file: [Folder structure](#folder-structure) · [Running everything 
 * Approve new reports before they appear in the search; unlist, close or delete incorrect ones.
 * On the website (**Verify Claims**) or in the Django admin panel: **start the review** of a claim, **approve** or **reject** it with an optional note, then **mark the item as handed over** when the owner collects it.
 * Approving a claim closes the item, creates a return record, rejects other waiting claims for the same item and notifies everyone involved.
+* **Mark as Found.** When a lost item is handed in at the Administration Office, open its approved lost report under **Approve Reports → Listed** and click **Mark as Found**. The report becomes `found` and its reporter is e-mailed "Good News! Your Lost Item Has Been Found" with the item details. The e-mail's own status (sent / failed) is shown on the **Found** tab. If sending failed, **Retry Email** sends it again without changing the report. The same two actions are in the admin panel. Details are in `backend/items/found_email.py`.
 * Manage users, categories, locations, reports, claims and returns in the admin panel. Every admin action is written to the **admin activity log**.
 
-**Item status:** `pending` (waiting for approval) → `listed` (searchable) → `closed` (returned).
+**Item status:** `pending` (waiting for approval) → `listed` (searchable) → `closed` (returned). A lost report can also go `listed` → `found` (handed in at the Administration Office) and later be closed.
 **Claim status:** `pending` → `under_review` → `approved` (awaiting hand-over) → `completed`, or `rejected`.
 
 ---
@@ -244,10 +246,11 @@ Everything else already works on your own computer:
 | `FRONTEND_URL` | `http://localhost:3000` | Start of the link in the password reset e-mail |
 | `UNIVERSITY_EMAIL_DOMAIN` | `student.uol.edu.pk` | Only these addresses can register |
 | `EMAIL_BACKEND` | console | E-mails are **printed in the Django terminal** instead of being sent |
+| `EMAIL_TIMEOUT` | `20` | Seconds to wait for the mail server before an e-mail counts as failed |
 | `AUTH_THROTTLE_RATE` | `20/minute` | Limit on login / register / password requests per computer |
 | `PAGE_SIZE`, `MAX_PHOTO_SIZE_MB`, `MAX_PHOTOS_PER_ITEM` | 10, 5, 5 | Limits |
 
-**E-mail (optional).** Registration and login need **no e-mail**. E-mail is only used for the password reset link and the claim decisions. While developing they are printed in the Django terminal. To really send them through Gmail, create an **App Password** for the Gmail account that sends the mail (Google Account → Security → App passwords) and set in `.env`:
+**E-mail (optional).** Registration and login need **no e-mail**. E-mail is only used for the password reset link, the claim decisions and the "your lost item has been found" messages. While developing they are printed in the Django terminal. To really send them through Gmail, create an **App Password** for the Gmail account that sends the mail (Google Account → Security → App passwords) and set in `.env`:
 
 ```
 EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
@@ -361,7 +364,7 @@ Forgot the password? **Forgot Password?** on the login page opens **Forgot Your 
 1. Open https://console.cloud.google.com/ and create (or choose) a project.
 2. **APIs & Services → OAuth consent screen**: choose *External* (or *Internal* if the project belongs to the university's Google Workspace), fill in the app name and support e-mail, and save. While the app is in *Testing*, add the Google accounts that may sign in as **test users**.
 3. **APIs & Services → Credentials → Create credentials → OAuth client ID**, type **Web application**.
-4. Under **Authorized JavaScript origins** add `http://localhost:3000` and `http://127.0.0.1:3000` (and your real address later). No redirect URI is needed.
+4. Under **Authorized JavaScript origins** add `http://localhost`, `http://localhost:3000` and `http://127.0.0.1:3000` (and your real address later). Google needs the plain `http://localhost` entry as well as the one with the port for local testing. No redirect URI is needed, because the button uses Google's pop-up.
 5. Copy the **Client ID** (it ends with `.apps.googleusercontent.com`). Put it in `backend/.env` as `GOOGLE_CLIENT_ID=` and in `frontend/.env` as `VITE_GOOGLE_CLIENT_ID=`. No client secret is needed.
 6. Restart both servers.
 

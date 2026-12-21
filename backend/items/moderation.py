@@ -4,13 +4,17 @@ Moderating reports: approve, unlist (hide from the search again) and close.
 Used by both the Django admin panel actions (items/admin.py) and the staff API
 (POST /api/items/<id>/approve|unlist|close/), so both do exactly the same thing:
 change the status, write the admin activity log and notify the reporter.
+Approving a found report also tells the owner of a matching lost report (see matching.py).
 """
+from functools import partial
+
 from django.db import transaction
 
 from audit.models import AdminActivityLog, log_admin_action
 from claims.models import Notification
 from claims.notifications import notify
 
+from .matching import notify_matches
 from .models import Item
 
 # action name -> (statuses the report may have, new status, log action, message to the reporter)
@@ -26,7 +30,7 @@ MODERATION = {
         "An administrator hid your report from the search. It waits for a new review.",
     ),
     "close": (
-        (Item.PENDING, Item.LISTED), Item.CLOSED, AdminActivityLog.REPORT_CLOSED,
+        (Item.PENDING, Item.LISTED, Item.MARKED_FOUND), Item.CLOSED, AdminActivityLog.REPORT_CLOSED,
         "Your report was closed",
         "An administrator closed your report.",
     ),
@@ -56,5 +60,9 @@ def moderate(user, items, name):
                 item,
             )
             notify(item.reporter, Notification.ITEM_STATUS, title, message, item=item)
+            if new_status == Item.LISTED and item.item_type == Item.FOUND:
+                # An approved found report: tell the owner of the matching lost
+                # report, but only once the approval is saved.
+                transaction.on_commit(partial(notify_matches, item.pk))
             done += 1
     return done
