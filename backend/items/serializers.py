@@ -117,6 +117,15 @@ class ItemSerializer(serializers.ModelSerializer):
                 "email": reporter.email,
                 "student_id": reporter.student_id,
             }
+            # The "Mark as Found" e-mail, kept apart from the report's status.
+            record = getattr(instance, "found_email", None) if instance.item_type == "lost" else None
+            data["found_email"] = record and {
+                "status": record.status,
+                "attempts": record.attempts,
+                "last_attempt_at": record.last_attempt_at,
+                "sent_at": record.sent_at,
+                "last_error": record.last_error,
+            }
         return data
 
     def validate_item_type(self, value):

@@ -64,6 +64,7 @@ const ITEM_STATUS = {
   pending: ["Waiting for approval", "warning"],
   listed: ["Listed", "success"],
   closed: ["Closed", "neutral"],
+  found: ["Found", "info"],
 };
 const CLAIM_STATUS = {
   pending: ["Pending", "warning"],

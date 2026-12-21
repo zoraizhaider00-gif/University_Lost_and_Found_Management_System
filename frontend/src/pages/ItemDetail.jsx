@@ -97,7 +97,10 @@ export default function ItemDetail() {
               {item.status === "pending" && <p className="muted">An administrator has to approve it. Until then only you can see it.</p>}
               {item.status === "listed" && <p className="muted">It is visible in the search.</p>}
               {item.status === "closed" && <p className="muted">It is closed. It cannot be changed any more.</p>}
-              {item.status !== "closed" && (
+              {item.status === "found" && (
+                <p className="muted">Your item was found. Collect it from the University Administration Office with your university ID card.</p>
+              )}
+              {!["closed", "found"].includes(item.status) && (
                 <div className="button-row">
                   <Link className="btn btn-secondary" to={`/items/${item.id}/edit`}><Icon name="edit" size={16} /> Change</Link>
                   <button type="button" className="btn btn-danger-outline" onClick={() => setAskDelete(true)}>

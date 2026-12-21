@@ -59,7 +59,10 @@ class Item(models.Model):
     PENDING = "pending"  # waiting for the admin to review it
     LISTED = "listed"  # approved by the admin, visible in search
     CLOSED = "closed"  # item has been returned (or closed by the admin)
-    STATUS_CHOICES = [(PENDING, "Pending"), (LISTED, "Listed"), (CLOSED, "Closed")]
+    # A lost report whose item was handed in at the Administration Office.
+    # The admin sets it with "Mark as Found" (see found_email.py).
+    MARKED_FOUND = "found"
+    STATUS_CHOICES = [(PENDING, "Pending"), (LISTED, "Listed"), (CLOSED, "Closed"), (MARKED_FOUND, "Found")]
 
     # PROTECT: a user who still has reports cannot be deleted by mistake
     # (disable the account instead), so the history is kept.
@@ -95,13 +98,50 @@ class Item(models.Model):
                 condition=models.Q(item_type__in=["lost", "found"]), name="items_item_type_valid"
             ),
             models.CheckConstraint(
-                condition=models.Q(status__in=["pending", "listed", "closed"]), name="items_status_valid"
+                condition=models.Q(status__in=["pending", "listed", "closed", "found"]), name="items_status_valid"
             ),
         ]
 
     def __str__(self):
         name = self.title or self.category
         return f"{self.get_item_type_display()} #{self.pk} - {name}"
+
+
+class FoundEmail(models.Model):
+    """
+    The "Your Lost Item Has Been Found" e-mail of one lost report (table
+    "found_item_emails"), made when an admin clicks "Mark as Found".
+
+    It is kept apart from the report's status on purpose: the report stays
+    "found" even when the e-mail could not be sent, and the admin can send it
+    again with "Retry Email". One report has at most one row (OneToOne), so
+    the e-mail can never be queued twice. The address is not stored: it is
+    read from the reporter's account each time the e-mail is sent.
+    """
+
+    PENDING = "pending"  # not sent yet
+    SENT = "sent"  # accepted by the mail server
+    FAILED = "failed"  # the last try did not work
+    STATUS_CHOICES = [(PENDING, "Pending"), (SENT, "Sent"), (FAILED, "Failed")]
+
+    item = models.OneToOneField(Item, on_delete=models.CASCADE, related_name="found_email")
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=PENDING)
+    attempts = models.PositiveIntegerField(default=0)
+    last_attempt_at = models.DateTimeField(null=True, blank=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    last_error = models.CharField(max_length=255, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "found_item_emails"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(status__in=["pending", "sent", "failed"]), name="found_item_emails_status_valid"
+            ),
+        ]
+
+    def __str__(self):
+        return f"Found e-mail for item #{self.item_id} ({self.status})"
 
 
 class ItemPhoto(models.Model):

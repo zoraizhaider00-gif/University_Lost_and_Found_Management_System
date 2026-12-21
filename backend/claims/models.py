@@ -162,6 +162,7 @@ class Notification(models.Model):
     CLAIM_REJECTED = "claim_rejected"
     ITEM_STATUS = "item_status"
     ITEM_RETURNED = "item_returned"
+    ITEM_MATCH = "item_match"  # a found item may be the one in your lost report
     ACCOUNT = "account"
     TYPE_CHOICES = [
         (CLAIM_SUBMITTED, "Claim submitted"),
@@ -170,6 +171,7 @@ class Notification(models.Model):
         (CLAIM_REJECTED, "Claim rejected"),
         (ITEM_STATUS, "Item status update"),
         (ITEM_RETURNED, "Item returned"),
+        (ITEM_MATCH, "Possible match found"),
         (ACCOUNT, "Account"),
     ]
 
